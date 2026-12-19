@@ -584,3 +584,6 @@ ul,ol{list-style:none;padding:0}
   padding:10px 12px;resize:vertical;
 }
 .wa-edit:focus{outline:none;border-color:var(--accent)}
+
+/* نص كفيل المصحح */
+.kf-text{white-space:pre-wrap;line-height:1.95}
