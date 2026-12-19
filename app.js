@@ -150,7 +150,7 @@
     fill("kpiOrders", T.orders);
     fill("kpiOrdersSub", T.ordersNote);
     var FR = D.freelance || { rows: [] };
-    var totUsd = (FR.rows || []).reduce(function (a, r) { return a + (r.usd || 0); }, 0);
+    var totUsd = (FR.rows || []).filter(function (r) { return !r.closed; }).reduce(function (a, r) { return a + (r.usd || 0); }, 0);
     var frPlats = FR.platforms || [];
     var frCount = frPlats.length ? frPlats.reduce(function (x, p3) { return x + (p3.count || 0); }, 0) : (FR.rows || []).length;
     fill("kpiOffers", toArabicDigits(frCount) + " عروض");
