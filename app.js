@@ -525,7 +525,11 @@
       var meta = el("div", "fr-meta");
       meta.appendChild(el("span", "", r.platform + " · عرض " + toArabicDigits(r.ref)));
       meta.appendChild(el("span", "", "تسليم " + r.days));
-      meta.appendChild(el("span", "", "اتقدم " + r.date + (r.postedAt ? " · " + whenText(r.postedAt) : "")));
+      if (r.postedEstimate) {
+        meta.appendChild(el("span", "", "اتقدم: النهاردة ~٧:٣٠ ص (تقديري من المنصة)"));
+      } else {
+        meta.appendChild(el("span", "", "اتقدم " + r.date + (r.postedAt ? " · " + whenText(r.postedAt) : "")));
+      }
       c.appendChild(meta);
 
       var pr = el("div", "fr-price");
@@ -544,7 +548,11 @@
         } else {
           c.appendChild(el("div", "fr-fu-line", "لسه بدري · عدّى " + toArabicDigits(h) + " ساعة من التقديم"));
         }
-        if (r.postedAt) c.appendChild(el("div", "fr-src", "من " + whenText(r.postedAt) + " لحد دلوقتي"));
+        if (r.postedAt) {
+          c.appendChild(el("div", "fr-src", r.postedEstimate
+            ? "من ~٧:٣٠ ص النهاردة لحد دلوقتي (تقديري — عمر العرض من المنصة)"
+            : "من " + whenText(r.postedAt) + " لحد دلوقتي"));
+        }
       }
 
       if (r.url) {
