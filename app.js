@@ -1061,18 +1061,23 @@
         var c = el("div", "card");
         var top = el("div", "card-top");
         top.appendChild(el("span", "card-title", r.company || ""));
-        top.appendChild(el("span", "chip" + (r.status === "رد" ? " ok" : " plan"), r.status || ""));
+        var cls = r.status === "رد" ? "chip ok" : (r.status === "محتاج تفعيل" ? "chip bad" : "chip plan");
+        top.appendChild(el("span", cls, r.status || ""));
         c.appendChild(top);
         if (r.title) c.appendChild(el("p", "card-body", r.title));
         var meta = [];
-        if (r.place) meta.push(r.place);
+        if (r.country) meta.push(r.country);
         if (r.via) meta.push(r.via);
+        if (r.date) meta.push("اتقدم " + r.date);
         if (r.ref) meta.push("رقم " + r.ref);
-        if (r.note) meta.push(r.note);
         c.appendChild(el("div", "fr-meta", meta.join(" · ")));
         list.appendChild(c);
       });
     }
+    var mailN = $("jaMail");
+    if (mailN) mailN.textContent = J.mailNote || "";
+    var actN = $("jaActivate");
+    if (actN) actN.textContent = J.activateNote || "";
 
     var bl = $("jaBlocked");
     if (bl) {
