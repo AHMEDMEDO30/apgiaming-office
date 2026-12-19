@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1220">
+<title>APGiaming — مكتب الشركة</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a1220">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <img class="logo" src="logo.png" alt="APGiaming">
+    <div class="brand-text">
+      <div class="brand-name">APGiaming</div>
+      <div class="brand-sub" id="brandSub">مكتب الشركة</div>
+    </div>
+  </div>
+  <div class="topbar-side">
+    <div class="stamp" id="stamp"></div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ============ المكتب ============ -->
+  <section class="view" id="view-office">
+    <div class="office-head">
+      <h1 class="office-title">مكتب <span id="officeName">APGiaming</span></h1>
+      <p class="office-sub" id="officeSub"></p>
+    </div>
+
+    <div class="stage-frame">
+    <div class="stage" id="stage">
+      <canvas id="officeCanvas" role="img"
+        aria-label="غرفة مكتب APGiaming ثلاثية الأبعاد، فيها ديسك لكل قسم"></canvas>
+      <div class="stage-tools">
+        <button type="button" class="stage-btn" id="zoomIn" aria-label="قرّب">+</button>
+        <button type="button" class="stage-btn" id="zoomOut" aria-label="بعّد">−</button>
+        <button type="button" class="stage-btn" id="resetView" aria-label="رجّع الزاوية">⟲</button>
+      </div>
+      <div class="stage-loading" id="stageLoading">بيتحمّل المكتب…</div>
+      <div class="stage-fallback" id="stageFallback" hidden>
+        <div class="fb-inner">
+          <p class="fb-line">المتصفح ده مش بيعرض الرسم ثلاثي الأبعاد. الأقسام زي ما هي:</p>
+          <div class="fb-grid" id="fbGrid"></div>
+          <p class="stage-why" data-why></p>
+        </div>
+      </div>
+    </div>
+
+    <p class="stage-cap">اسحب تلف الغرفة · دوس على أي ديسك يفتح القسم وتقريره.</p>
+    </div>
+
+    <div class="dept-row" id="deptRow" aria-label="أقسام الشركة"></div>
+
+    <button type="button" class="today-strip" data-goto="today">
+      <span class="ts-top">تقرير اليوم</span>
+      <span class="ts-line" id="todayStrip">بيتحمّل…</span>
+      <span class="ts-go" aria-hidden="true">›</span>
+    </button>
+
+    <div class="quick">
+      <button class="quick-btn" data-goto="reports">
+        <span class="qb-top">أقسام الشركة</span>
+        <span class="qb-num" id="quickDecisions">٠</span>
+      </button>
+      <button class="quick-btn" data-goto="numbers">
+        <span class="qb-top">عروض فريلانس مقدّمة</span>
+        <span class="qb-num" id="quickOffers">—</span>
+        <span class="qb-note">برّه على المنصات</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ التقارير ============ -->
+
+  <!-- ============ تقرير اليوم ============ -->
+  <section class="view" id="view-today" hidden>
+    <div class="sec-head">
+      <h2 class="sec-title">تقرير اليوم</h2>
+      <p class="sec-sub" id="todayDate"></p>
+    </div>
+
+    <div class="today-kpis">
+      <div class="kpi kpi-main">
+        <div class="kpi-label">فاضل من هدف ديسمبر</div>
+        <div class="kpi-num" id="kpiGap">—</div>
+        <div class="kpi-sub" id="kpiGapSub"></div>
+        <div class="bar"><i id="kpiBar"></i></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">كاش النهاردة</div>
+        <div class="kpi-num" id="kpiToday">—</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">أوردرات مؤكدة</div>
+        <div class="kpi-num" id="kpiOrders">—</div>
+        <div class="kpi-sub" id="kpiOrdersSub"></div>
+      </div>
+      <div class="kpi kpi-wide">
+        <div class="kpi-label">عروض فريلانس برّه</div>
+        <div class="kpi-num" id="kpiOffers">—</div>
+        <div class="kpi-sub" id="kpiOffersSub"></div>
+      </div>
+    </div>
+
+    <div class="sec-head">
+      <h2 class="sec-title">ابدأ بكافيهين النهاردة</h2>
+      <p class="sec-sub" id="outreachSub"></p>
+    </div>
+    <div class="cards" id="outreach"></div>
+
+    <div class="sec-head">
+      <h2 class="sec-title">عروض الفريلانس اللي برّه</h2>
+      <p class="sec-sub" id="frSub"></p>
+    </div>
+    <div class="fr-fu" id="frFollow"></div>
+    <div class="fr-total" id="frTotal"></div>
+    <div class="tbl-wrap" id="freelance"></div>
+
+    <div class="sec-head">
+      <h2 class="sec-title">اللي اتعمل النهاردة</h2>
+      <p class="sec-sub">مختصر، من غير كلام زيادة.</p>
+    </div>
+    <ul class="today-list" id="todayDone"></ul>
+
+    <div class="sec-head">
+      <h2 class="sec-title">واقف على إيدك</h2>
+      <p class="sec-sub">حاجات مش بتتحرك من غيرك.</p>
+    </div>
+    <ul class="today-list today-wait" id="todayWait"></ul>
+
+    <div class="sec-head">
+      <h2 class="sec-title">أهم ٣ حركات بكرة</h2>
+    </div>
+    <ol class="today-list today-next" id="todayNext"></ol>
+
+    <p class="today-note">الأرقام دي بتتحدّث لما اللوحة تتحدّث.</p>
+  </section>
+
+  <section class="view" id="view-reports" hidden>
+    <div class="sec-head">
+      <h2 class="sec-title">تقارير للإدارة العليا</h2>
+      <p class="sec-sub">تقرير واحد كل جمعة، بالأرقام والواقف.</p>
+    </div>
+    <div class="cards" id="reportsFeed"></div>
+
+    <div class="goal-card">
+      <div class="goal-top">
+        <span class="goal-label">هدف ديسمبر</span>
+        <span class="goal-deadline" id="goalDeadline"></span>
+      </div>
+      <div class="goal-hero">
+        <div class="goal-num" id="goalGap">—</div>
+        <div class="goal-unit">جنيه فاضلة</div>
+      </div>
+      <div class="goal-track">
+        <span>اتحصّل <b id="goalCollected">—</b></span>
+        <span>الهدف <b id="goalTarget">—</b></span>
+      </div>
+      <div class="bar"><i id="goalBar"></i></div>
+      <p class="goal-sub" id="goalSub"></p>
+      <ul class="goal-calc" id="goalCalc"></ul>
+    </div>
+
+    <div class="sec-head">
+      <h2 class="sec-title">الخطة</h2>
+      <p class="sec-sub">خطة واحدة للشركة، حركة ورا حركة. القسم اسم على الحركة مش خطة لوحده.</p>
+    </div>
+    <ol class="moves" id="plan"></ol>
+
+    <div class="sec-head">
+      <h2 class="sec-title">قرارات بتوقف حركات</h2>
+      <p class="sec-sub">دوسة واحدة والحركة تمشي.</p>
+    </div>
+    <div class="cards" id="decisions"></div>
+
+    <div class="sec-head">
+      <h2 class="sec-title">آخر اللي وصل للشيت</h2>
+      <p class="sec-sub">الأوامر والقرارات اللي بعتها من التطبيق، مقروءة من الشيت نفسه.</p>
+    </div>
+    <div class="feed" id="sheetFeed"><p class="feed-empty">بيقرا من الشيت…</p></div>
+
+    <div class="sec-head">
+      <h2 class="sec-title">اللوحة</h2>
+      <p class="sec-sub">كل حاجة مكتوبة بالتفصيل في اللوحة.</p>
+    </div>
+    <a class="board-link" href="#" hidden aria-hidden="true" tabindex="-1">
+      <span>—</span><span aria-hidden="true">›</span>
+    </a>
+
+    <div class="sec-head">
+      <h2 class="sec-title">المالية</h2>
+      <p class="sec-sub">اللي دخل فعلًا، واللي معروض، والأسعار الثابتة. بتتحدّث كل يوم.</p>
+    </div>
+    <div class="fin" id="finance"></div>
+
+    <div class="sec-head">
+      <h2 class="sec-title">متابعة عرض ٢٤ ديسمبر</h2>
+      <p class="sec-sub" id="launchNote"></p>
+    </div>
+    <div class="tbl-wrap" id="launch"></div>
+
+    <div class="sec-head">
+      <h2 class="sec-title">حاجات مش معروفة</h2>
+    </div>
+    <div class="cards" id="unsure"></div>
+  </section>
+
+  <section class="view" id="view-linkedin" hidden>
+    <div class="sec-head">
+      <h2 class="sec-title">لينكدإن</h2>
+      <p class="sec-sub" id="liSub"></p>
+    </div>
+    <div class="num-grid" id="liKpis"></div>
+
+    <div class="sec-head">
+      <h2 class="sec-title">طلبات التواصل اللي اتبعتت</h2>
+      <p class="sec-sub">مين اتبعتله، ورد ولا لسه.</p>
+    </div>
+    <div class="cards" id="liSent"></div>
+
+    <div class="sec-head">
+      <h2 class="sec-title">البوستات</h2>
+      <p class="sec-sub" id="liNextPost"></p>
+    </div>
+    <div class="cards" id="liPosts"></div>
+
+    <div class="sec-head">
+      <h2 class="sec-title">فرص شغل اتلقت</h2>
+    </div>
+    <div class="cards" id="liJobs"></div>
+  </section>
+
+  <section class="view" id="view-numbers" hidden>
+    <div class="sec-head">
+      <h2 class="sec-title">الأرقام اللي ماشي عليها</h2>
+      <p class="sec-sub">من غير رقم مخترع. اللي مش معروف مكتوب إنه مش معروف.</p>
+    </div>
+    <div class="num-grid" id="numbers"></div>
+
+    <div class="sec-head">
+      <h2 class="sec-title">المنتجات</h2>
+    </div>
+    <div class="cards" id="products"></div>
+
+    <div class="sec-head">
+      <h2 class="sec-title">خط أنابيب العملاء</h2>
+      <p class="sec-sub" id="pipelineSub"></p>
+    </div>
+    <div class="cards" id="pipeline"></div>
+
+    <div class="sec-head">
+      <h2 class="sec-title">سابقة الأعمال</h2>
+      <p class="sec-sub" id="portfolioSub"></p>
+    </div>
+    <ol class="portfolio" id="portfolio"></ol>
+  </section>
+
+</main>
+
+<!-- ============ لوحة القسم ============ -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetName">
+    <div class="sheet-grab" data-close></div>
+    <header class="sheet-head">
+      <div class="sheet-id">
+        <div class="sheet-icon" id="sheetIcon" aria-hidden="true"></div>
+        <div>
+          <h2 class="sheet-name" id="sheetName"></h2>
+          <p class="sheet-role" id="sheetRole"></p>
+        </div>
+      </div>
+      <button class="close-btn" data-close aria-label="اقفل">✕</button>
+    </header>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="تنقل">
+  <button class="tab" data-view="today">
+    <span>تقرير اليوم</span>
+  </button>
+  <button class="tab is-active" data-view="office">
+    <span>المكتب</span>
+  </button>
+  <button class="tab" data-view="reports">
+    <span>التقارير</span>
+  </button>
+  <button class="tab" data-view="linkedin">
+    <span>لينكدإن</span>
+  </button>
+  <button class="tab" data-view="numbers">
+    <span>الأرقام</span>
+  </button>
+</nav>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+
+<!-- three.js من CDN مجاني، من غير build step -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
+<script type="module" src="office3d.js"></script>
+<script>
+  /* لو المكتبة مشييت تحمّل (نت مقطوع أو CDN مقفول) بنقولها بصراحة */
+  setTimeout(function () {
+    if (window.ApgOffice) return;
+    var l = document.getElementById("stageLoading"); if (l) l.hidden = true;
+    if (window.ApgOfficeFail) window.ApgOfficeFail("مكتبة الرسم محتاجة إنترنت عشان تتحمّل من CDN.");
+  }, 9000);
+</script>
+</body>
+</html>
