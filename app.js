@@ -1203,6 +1203,52 @@
       });
     }
 
+    /* كفيل */
+    var K = C.kafeel;
+    var ks = $("chKafeelSub");
+    if (ks) ks.textContent = K ? ("الحالة: " + (K.status || "")) : "";
+    var wk = $("chKafeel");
+    if (wk && K) {
+      (K.points || []).forEach(function (pt) {
+        var c = el("div", "card");
+        var top = el("div", "card-top");
+        top.appendChild(el("span", "card-title", pt.label || ""));
+        c.appendChild(top);
+        if (pt.value) c.appendChild(el("p", "card-body", pt.value));
+        wk.appendChild(c);
+      });
+      if ((K.why || []).length) {
+        var cw = el("div", "card");
+        var t1 = el("div", "card-top");
+        t1.appendChild(el("span", "card-title", "سبب الرفض المحتمل"));
+        t1.appendChild(el("span", "chip bad", "تقدير"));
+        cw.appendChild(t1);
+        K.why.forEach(function (w2) { cw.appendChild(el("p", "card-body", w2)); });
+        if (K.whyNote) cw.appendChild(el("div", "fr-meta", K.whyNote));
+        wk.appendChild(cw);
+      }
+      if (K.next) {
+        var cn = el("div", "card");
+        var t2 = el("div", "card-top");
+        t2.appendChild(el("span", "card-title", "الجاي"));
+        t2.appendChild(el("span", "chip wait", K.status || ""));
+        cn.appendChild(t2);
+        cn.appendChild(el("p", "card-body", K.next));
+        wk.appendChild(cn);
+      }
+    }
+    var wkt = $("chKafeelText");
+    if (wkt && K && K.fixedText) {
+      var ct = el("div", "card");
+      var tt = el("div", "card-top");
+      tt.appendChild(el("span", "card-title", K.fixedTitle || ""));
+      tt.appendChild(el("span", "chip ok", "جاهز"));
+      ct.appendChild(tt);
+      var pre = el("p", "card-body kf-text", K.fixedText);
+      ct.appendChild(pre);
+      wkt.appendChild(ct);
+    }
+
     /* المنصات */
     var wpl = $("chPlatforms");
     if (wpl) {
