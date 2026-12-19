@@ -1295,6 +1295,11 @@
       if (r.sent) c.appendChild(el("p", "card-body", r.sent));
       if (r.open) c.appendChild(el("p", "card-body", r.open));
       if (r.next) c.appendChild(el("div", "site-next", "الخطوة الجاية: " + r.next));
+      if (r.link) {
+        var la = el("a", "fr-link", r.linkLabel || "افتح");
+        la.href = r.link; la.target = "_blank"; la.rel = "noopener";
+        c.appendChild(la);
+      }
 
       /* أمر للمنصة — بيتبعت لنفس جسر الأوامر */
       var box = el("div", "site-cmd");
