@@ -1053,6 +1053,66 @@
       k.appendChild(kpi("ردود", J.repliesCount || 0));
     }
 
+    var JOB_KEY = "apg_job_cmd_v1";
+    function jobCmds() {
+      try { return JSON.parse(localStorage.getItem(JOB_KEY) || "{}"); } catch (e) { return {}; }
+    }
+    function saveJobCmd(key, rec) {
+      try { var m = jobCmds(); m[key] = rec; localStorage.setItem(JOB_KEY, JSON.stringify(m)); } catch (e) {}
+    }
+    function stamp() {
+      try {
+        return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" }).format(new Date());
+      } catch (e) { return new Date().toISOString(); }
+    }
+    function jobCmdBox(key, label, onSent) {
+      var box = el("div", "site-cmd");
+      var inp = el("textarea", "site-cmd-in");
+      inp.setAttribute("rows", "2");
+      inp.placeholder = "اكتب أمرك للوظيفة دي (مثال: قدّم عليها، عدّل الرسالة، سيبها)";
+      box.appendChild(inp);
+      var row = el("div", "site-cmd-row");
+      var btn = el("button", "site-cmd-btn", "احفظ وابعت");
+      btn.type = "button";
+      var st = el("span", "site-cmd-state", "");
+      row.appendChild(btn); row.appendChild(st);
+      box.appendChild(row);
+
+      var prev = jobCmds()[key];
+      if (prev) {
+        st.className = "site-cmd-state ok";
+        st.textContent = "محفوظ (" + prev.at + "): " + prev.text.slice(0, 50) + (prev.text.length > 50 ? "…" : "");
+        if (prev.text) inp.value = prev.text;
+      }
+
+      btn.addEventListener("click", function () {
+        var text = (inp.value || "").trim();
+        var at = stamp();
+        if (!text) {
+          saveJobCmd(key, { text: "", at: at, status: "اتمسح" });
+          st.className = "site-cmd-state";
+          st.textContent = "مفيش أمر على الوظيفة دي (" + at + ")";
+          return;
+        }
+        btn.disabled = true;
+        st.className = "site-cmd-state";
+        st.textContent = "بيتبعت…";
+        var payload = "[وظيفة] " + label + " — " + at + " — " + text;
+        sendCommand("الوظايف — " + label, payload, function () {
+          saveJobCmd(key, { text: text, at: at, status: "اتبعت" });
+          st.className = "site-cmd-state ok";
+          st.textContent = "محفوظ (" + at + "): " + text.slice(0, 50) + (text.length > 50 ? "…" : "");
+          btn.disabled = false;
+          if (onSent) onSent();
+        }, function () {
+          st.className = "site-cmd-state bad";
+          st.textContent = "مابعتش — جرّب تاني";
+          btn.disabled = false;
+        });
+      });
+      return box;
+    }
+
     var rows = J.rows || [];
     var list = $("jaList");
     if (list) {
@@ -1077,6 +1137,8 @@
           a3.href = r.url; a3.target = "_blank"; a3.rel = "noopener";
           c.appendChild(a3);
         }
+        c.appendChild(jobCmdBox("app:" + (r.company || "") + ":" + (r.ref || r.title || ""),
+          (r.company || "") + " — " + (r.title || "")));
         list.appendChild(c);
       });
     }
@@ -1104,6 +1166,27 @@
       });
     }
 
+    var F = J.focus;
+    var fSub = $("jaFocusSub");
+    if (fSub) fSub.textContent = F ? "الوظيفة اللي عليها الدور دلوقتي." : "";
+    var fWrap = $("jaFocus");
+    if (fWrap && F) {
+      var fc = el("div", "card");
+      var ft = el("div", "card-top");
+      ft.appendChild(el("span", "card-title", F.company || ""));
+      ft.appendChild(el("span", "chip wait", F.status || ""));
+      fc.appendChild(ft);
+      fc.appendChild(el("p", "card-body", (F.title || "") + " — " + (F.country || "") + " — " + (F.via || "")));
+      if (F.note) fc.appendChild(el("div", "fr-meta", F.note));
+      if (F.url) {
+        var fa = el("a", "fr-link", "افتح الوظيفة");
+        fa.href = F.url; fa.target = "_blank"; fa.rel = "noopener";
+        fc.appendChild(fa);
+      }
+      fc.appendChild(jobCmdBox("focus:" + (F.company || ""), (F.company || "") + " — " + (F.title || "")));
+      fWrap.appendChild(fc);
+    }
+
     var naSub = $("jaOffersSub");
     if (naSub) naSub.textContent = "فرص اتلقت ومحصلش تقديم عليها — وسبب كل واحدة.";
     var naWrap = $("jaOffers");
@@ -1121,6 +1204,7 @@
           a2.href = j.url; a2.target = "_blank"; a2.rel = "noopener";
           c.appendChild(a2);
         }
+        c.appendChild(jobCmdBox("na:" + (j.company || ""), (j.company || "") + " — " + (j.title || "")));
         naWrap.appendChild(c);
       });
     }
