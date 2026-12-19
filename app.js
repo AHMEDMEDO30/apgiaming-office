@@ -106,7 +106,7 @@
   }
 
   /* ---------------- tabs ---------------- */
-  var views = { office: $("view-office"), today: $("view-today"), reports: $("view-reports"), linkedin: $("view-linkedin"), numbers: $("view-numbers") };
+  var views = { office: $("view-office"), today: $("view-today"), reports: $("view-reports"), linkedin: $("view-linkedin"), jobs: $("view-jobs"), numbers: $("view-numbers") };
   function show(view) {
     Object.keys(views).forEach(function (k) { views[k].hidden = k !== view; });
     if (office) office.setVisible(view === "office");
@@ -997,6 +997,71 @@
     var liSubEl = $("liSub");
     if (liSubEl) liSubEl.textContent = "عدّادات مجمّعة بس · آخر تحديث " + ((D.linkedin && D.linkedin.updated) || "");
   }
+
+  /* ---------------- تبويب الوظايف ---------------- */
+  (function () {
+    var J = D.jobApps;
+    var root = $("view-jobs");
+    if (!J || !root) return;
+
+    var sub = $("jaSub");
+    if (sub) sub.textContent = "آخر تحديث " + (J.updated || "") + (J.note ? " · " + J.note : "");
+
+    function kpi(label, val) {
+      var c = el("div", "card");
+      c.appendChild(el("div", "num-label", label));
+      c.appendChild(el("div", "num-value", toArabicDigits(val)));
+      return c;
+    }
+    var k = $("jaKpis");
+    if (k) {
+      k.appendChild(kpi("تقديمات مرسلة", J.sentCount || 0));
+      k.appendChild(kpi("ردود", J.repliesCount || 0));
+    }
+
+    var rows = J.rows || [];
+    var list = $("jaList");
+    if (list) {
+      if (!rows.length) list.appendChild(el("div", "card", "مفيش تقديمات مسجلة لسه."));
+      rows.forEach(function (r) {
+        var c = el("div", "card");
+        var top = el("div", "card-top");
+        top.appendChild(el("span", "card-title", r.company || ""));
+        top.appendChild(el("span", "chip" + (r.status === "رد" ? " ok" : " plan"), r.status || ""));
+        c.appendChild(top);
+        if (r.title) c.appendChild(el("p", "card-body", r.title));
+        var meta = [];
+        if (r.place) meta.push(r.place);
+        if (r.via) meta.push(r.via);
+        if (r.ref) meta.push("رقم " + r.ref);
+        if (r.note) meta.push(r.note);
+        c.appendChild(el("div", "fr-meta", meta.join(" · ")));
+        list.appendChild(c);
+      });
+    }
+
+    var bl = $("jaBlocked");
+    if (bl) {
+      var blocked = J.blocked || [];
+      if (!blocked.length) bl.appendChild(el("div", "card", "مفيش حاجة واقفة على إيدك."));
+      blocked.forEach(function (r) {
+        var c = el("div", "card");
+        var top = el("div", "card-top");
+        top.appendChild(el("span", "card-title", r.company || ""));
+        top.appendChild(el("span", "chip wait", "واقف"));
+        c.appendChild(top);
+        if (r.title) c.appendChild(el("p", "card-body", r.title));
+        var meta = [];
+        if (r.place) meta.push(r.place);
+        if (r.why) meta.push(r.why);
+        c.appendChild(el("div", "fr-meta", meta.join(" · ")));
+        bl.appendChild(c);
+      });
+    }
+
+    var nx = $("jaNext");
+    if (nx) nx.textContent = J.next || "";
+  })();
 
   show("office");
 
