@@ -1209,6 +1209,72 @@
       });
     }
 
+
+    /* عروض مستقل — من الشيت، السطور اللي بتبدأ بـ[عرض] */
+    (function () {
+      var wrap = $("jaMostaql");
+      var sub = $("jaMostaqlSub");
+      if (!wrap) return;
+      function empty(txt) {
+        wrap.innerHTML = "";
+        wrap.appendChild(el("div", "card", txt));
+      }
+      function fmtTs(v) {
+        try {
+          var d = new Date(v);
+          if (isNaN(d.getTime())) return String(v);
+          return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" }).format(d);
+        } catch (e) { return String(v); }
+      }
+      function render(rows) {
+        var offers = (rows || []).slice(1).filter(function (r) {
+          return String(r[2] || "").trim().indexOf("[عرض]") === 0;
+        }).reverse();
+        if (!offers.length) { empty("مفيش عروض لسه"); if (sub) sub.textContent = "بتتقرا من الشيت — مفيش سطور [عرض] لحد دلوقتي."; return; }
+        wrap.innerHTML = "";
+        offers.forEach(function (r) {
+          var text = String(r[2] || "").replace("[عرض]", "").trim();
+          var parts = text.split(" — ").map(function (x) { return x.trim(); }).filter(Boolean);
+          var url = (text.match(/https?:\/\/[^\s]+/) || [])[0] || "";
+          var c = el("div", "card");
+          var top = el("div", "card-top");
+          top.appendChild(el("span", "card-title", parts[1] || parts[0] || "عرض"));
+          top.appendChild(el("span", "chip plan", parts[parts.length - 1] || "مسجل"));
+          c.appendChild(top);
+          if (parts[2]) c.appendChild(el("div", "fin-val", parts[2]));
+          var meta = [];
+          if (parts[0]) meta.push("رقم " + parts[0]);
+          if (parts[3]) meta.push("المدة " + parts[3]);
+          if (r[1]) meta.push(String(r[1]).replace("العروض — ", ""));
+          meta.push("اتسجل " + fmtTs(r[0]));
+          c.appendChild(el("div", "fr-meta", meta.join(" · ")));
+          if (url) {
+            var a = el("a", "fr-link", "افتح المشروع");
+            a.href = url; a.target = "_blank"; a.rel = "noopener";
+            c.appendChild(a);
+          }
+          wrap.appendChild(c);
+        });
+        if (sub) sub.textContent = "بتتقرا من الشيت · " + toArabicDigits(offers.length) + " عرض مسجل.";
+      }
+      function jsonp(url, cb) {
+        var name = "apgOff" + Math.floor(Math.random() * 1e9);
+        var sc = document.createElement("script");
+        var done = false;
+        window[name] = function (data) {
+          if (done) return; done = true;
+          try { cb(data); } catch (e) {}
+          try { delete window[name]; } catch (e) { window[name] = null; }
+          if (sc.parentNode) sc.parentNode.removeChild(sc);
+        };
+        sc.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "callback=" + name + "&limit=200";
+        sc.onerror = function () { if (done) return; done = true; empty("مش قادر يقرا الشيت دلوقتي."); };
+        document.body.appendChild(sc);
+      }
+      empty("بيقرا من الشيت…");
+      jsonp(BRIDGE_URL, render);
+    })();
+
     var nx = $("jaNext");
     if (nx) nx.textContent = J.next || "";
   })();
