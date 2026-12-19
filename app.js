@@ -634,6 +634,22 @@
       });
     } else empty("liSent", "مفيش طلبات تواصل مسجلة لسه.");
 
+    var acc = L.accepted || [];
+    var wAcc = $("liAccepted");
+    if (wAcc) {
+      if (!acc.length) wAcc.appendChild(el("div", "card", "مفيش قبولات لحد دلوقتي."));
+      acc.forEach(function (p3) {
+        var c = el("div", "card");
+        var top = el("div", "card-top");
+        top.appendChild(el("span", "card-title", p3.name || ""));
+        top.appendChild(el("span", "chip ok", "قبل"));
+        c.appendChild(top);
+        if (p3.role) c.appendChild(el("p", "card-body", p3.role));
+        if (p3.note) c.appendChild(el("div", "fr-meta", p3.note));
+        wAcc.appendChild(c);
+      });
+    }
+
     var np = $("liNextPost");
     if (np) np.textContent = L.nextPost ? "الجاي: " + L.nextPost : "مفيش موعد بوست جاي مسجل.";
 
@@ -1056,6 +1072,34 @@
         if (r.why) meta.push(r.why);
         c.appendChild(el("div", "fr-meta", meta.join(" · ")));
         bl.appendChild(c);
+      });
+    }
+
+    var ofSub = $("jaOffersSub");
+    if (ofSub) ofSub.textContent = "من وكيل لينكدإن · آخر تحديث " + (J.offersUpdated || "") + " · كلها بلينكاتها.";
+    var ofWrap = $("jaOffers");
+    if (ofWrap) {
+      (J.offers || []).forEach(function (grp) {
+        var head = el("div", "card");
+        var top = el("div", "card-top");
+        top.appendChild(el("span", "card-title", grp.country || ""));
+        top.appendChild(el("span", "chip plan", toArabicDigits((grp.rows || []).length)));
+        head.appendChild(top);
+        ofWrap.appendChild(head);
+        (grp.rows || []).forEach(function (j) {
+          var c = el("div", "card");
+          var t = el("div", "card-top");
+          t.appendChild(el("span", "card-title", j.title || ""));
+          t.appendChild(el("span", "chip plan", j.place || ""));
+          c.appendChild(t);
+          if (j.company) c.appendChild(el("p", "card-body", j.company));
+          if (j.url) {
+            var a = el("a", "fr-link", "افتح الوظيفة");
+            a.href = j.url; a.target = "_blank"; a.rel = "noopener";
+            c.appendChild(a);
+          }
+          ofWrap.appendChild(c);
+        });
       });
     }
 
