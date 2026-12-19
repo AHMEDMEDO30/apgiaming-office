@@ -575,3 +575,12 @@ ul,ol{list-style:none;padding:0}
 .fr-copy{margin-top:8px;background:transparent;border:1px solid #2b6cb0;color:#8ec5ff;border-radius:10px;padding:6px 12px;font:inherit;font-size:12px}
 
 #view-linkedin{min-height:100%;padding-bottom:var(--s6)}
+
+/* نص الرسالة القابل للتعديل في تاب القنوات */
+.wa-edit{
+  width:100%;min-height:96px;margin:8px 0 10px;
+  background:var(--surf-2);border:1px solid var(--line);border-radius:12px;
+  color:var(--text);font-family:inherit;font-size:13px;line-height:1.8;
+  padding:10px 12px;resize:vertical;
+}
+.wa-edit:focus{outline:none;border-color:var(--accent)}
