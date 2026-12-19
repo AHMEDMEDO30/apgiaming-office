@@ -1071,6 +1071,7 @@
         if (r.date) meta.push("اتقدم " + r.date);
         if (r.ref) meta.push("رقم " + r.ref);
         c.appendChild(el("div", "fr-meta", meta.join(" · ")));
+        if (r.lastCheck) c.appendChild(el("div", "fr-src", "آخر فحص: " + r.lastCheck));
         list.appendChild(c);
       });
     }
@@ -1099,7 +1100,7 @@
     }
 
     var ofSub = $("jaOffersSub");
-    if (ofSub) ofSub.textContent = "من وكيل لينكدإن · آخر تحديث " + (J.offersUpdated || "") + " · كلها بلينكاتها.";
+    if (ofSub) ofSub.textContent = "لسه ما اتبعتش — دي فرص لقيتها بس. من وكيل لينكدإن · آخر تحديث " + (J.offersUpdated || "") + " · كلها بلينكاتها.";
     var ofWrap = $("jaOffers");
     if (ofWrap) {
       (J.offers || []).forEach(function (grp) {
