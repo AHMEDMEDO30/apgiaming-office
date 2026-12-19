@@ -478,6 +478,15 @@
 
     /* عدّاد المتابعة: كل عرض عدّى ٢٤ ساعة من غير رد ومفيش متابعة */
     var FU_HOURS = F.followUpHours || 24;
+    function whenText(iso) {
+      if (!iso) return "";
+      var t = Date.parse(iso); if (isNaN(t)) return "";
+      try {
+        return new Intl.DateTimeFormat("ar-EG", {
+          day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo"
+        }).format(new Date(t));
+      } catch (e) { return new Date(t).toISOString(); }
+    }
     function hoursSince(iso) {
       if (!iso) return 0;
       var t = Date.parse(iso); if (isNaN(t)) return 0;
@@ -516,7 +525,7 @@
       var meta = el("div", "fr-meta");
       meta.appendChild(el("span", "", r.platform + " · عرض " + toArabicDigits(r.ref)));
       meta.appendChild(el("span", "", "تسليم " + r.days));
-      meta.appendChild(el("span", "", "اتقدم " + r.date));
+      meta.appendChild(el("span", "", "اتقدم " + r.date + (r.postedAt ? " · " + whenText(r.postedAt) : "")));
       c.appendChild(meta);
 
       var pr = el("div", "fr-price");
@@ -531,10 +540,11 @@
         } else if (r.followUp) {
           c.appendChild(el("div", "fr-fu-line", "اتعملت متابعة · " + r.followUp));
         } else if (h >= FU_HOURS) {
-          c.appendChild(el("div", "fr-fu-line due", "مستني رد · عدّى " + toArabicDigits(h) + " ساعة"));
+          c.appendChild(el("div", "fr-fu-line due", "مستني رد · عدّى " + toArabicDigits(h) + " ساعة من التقديم"));
         } else {
-          c.appendChild(el("div", "fr-fu-line", "لسه بدري · عدّى " + toArabicDigits(h) + " ساعة"));
+          c.appendChild(el("div", "fr-fu-line", "لسه بدري · عدّى " + toArabicDigits(h) + " ساعة من التقديم"));
         }
+        if (r.postedAt) c.appendChild(el("div", "fr-src", "من " + whenText(r.postedAt) + " لحد دلوقتي"));
       }
 
       if (r.url) {
