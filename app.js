@@ -379,7 +379,7 @@
         } else {
           wrap.appendChild(el("p", "feed-empty", "مش قادر يقرا الشيت دلوقتي، ومفيش نسخة محفوظة."));
         }
-        wrap.appendChild(retryBtn(start));
+        wrap.insertBefore(retryBtn(start), wrap.firstChild);
       });
     }
     start();
@@ -1586,7 +1586,7 @@
             empty("مش قادر يقرا الشيت دلوقتي، ومفيش نسخة محفوظة.");
             if (sub) sub.textContent = "فشلت المحاولات. اضغط «جرّب تاني».";
           }
-          wrap.appendChild(retryBtn(start));
+          wrap.insertBefore(retryBtn(start), wrap.firstChild);
         });
       }
       start();
