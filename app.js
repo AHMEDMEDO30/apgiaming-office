@@ -106,7 +106,7 @@
   }
 
   /* ---------------- tabs ---------------- */
-  var views = { office: $("view-office"), today: $("view-today"), reports: $("view-reports"), linkedin: $("view-linkedin"), jobs: $("view-jobs"), channels: $("view-channels"), numbers: $("view-numbers") };
+  var views = { office: $("view-office"), today: $("view-today"), reports: $("view-reports"), linkedin: $("view-linkedin"), jobs: $("view-jobs"), channels: $("view-channels"), sites: $("view-sites"), numbers: $("view-numbers") };
   function show(view) {
     Object.keys(views).forEach(function (k) { views[k].hidden = k !== view; });
     if (office) office.setVisible(view === "office");
@@ -1249,13 +1249,6 @@
       wkt.appendChild(ct);
     }
 
-    /* المنصات */
-    var wpl = $("chPlatforms");
-    if (wpl) {
-      (C.platforms || []).forEach(function (pf) {
-        wpl.appendChild(card(pf.name || "", "", pf.status || "", pf.cls || "plan"));
-      });
-    }
 
     /* لينكدإن */
     var ls = $("chLiSub");
@@ -1268,6 +1261,29 @@
         wl.appendChild(card(r.title || "", "", r.status || "", r.cls || "plan"));
       });
     }
+  })();
+
+  /* ---------------- تبويب المواقع: كل منصة بكارت ---------------- */
+  (function () {
+    var S = D.sites;
+    var root = $("view-sites");
+    if (!S || !root) return;
+    var sub = $("stSub");
+    if (sub) sub.textContent = "آخر تحديث " + (S.updated || "") + (S.note ? " · " + S.note : "");
+    var w = $("stList");
+    if (!w) return;
+    (S.rows || []).forEach(function (r) {
+      var c = el("div", "card");
+      var top = el("div", "card-top");
+      top.appendChild(el("span", "card-title", r.name || ""));
+      top.appendChild(el("span", "chip " + (r.cls || "plan"), r.badge || ""));
+      c.appendChild(top);
+      if (r.account) c.appendChild(el("p", "card-body", r.account));
+      if (r.sent) c.appendChild(el("p", "card-body", r.sent));
+      if (r.open) c.appendChild(el("p", "card-body", r.open));
+      if (r.next) c.appendChild(el("div", "site-next", "الخطوة الجاية: " + r.next));
+      w.appendChild(c);
+    });
   })();
 
   show("office");
