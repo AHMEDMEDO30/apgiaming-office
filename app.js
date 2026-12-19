@@ -106,7 +106,7 @@
   }
 
   /* ---------------- tabs ---------------- */
-  var views = { office: $("view-office"), today: $("view-today"), reports: $("view-reports"), linkedin: $("view-linkedin"), jobs: $("view-jobs"), numbers: $("view-numbers") };
+  var views = { office: $("view-office"), today: $("view-today"), reports: $("view-reports"), linkedin: $("view-linkedin"), jobs: $("view-jobs"), channels: $("view-channels"), numbers: $("view-numbers") };
   function show(view) {
     Object.keys(views).forEach(function (k) { views[k].hidden = k !== view; });
     if (office) office.setVisible(view === "office");
@@ -1061,6 +1061,101 @@
 
     var nx = $("jaNext");
     if (nx) nx.textContent = J.next || "";
+  })();
+
+  /* ---------------- تبويب القنوات: كل حاجة طلعت في الشات ---------------- */
+  (function () {
+    var C = D.channels;
+    var root = $("view-channels");
+    if (!C || !root) return;
+
+    var sub = $("chSub");
+    if (sub) sub.textContent = "آخر تحديث " + (C.updated || "") + (C.note ? " · " + C.note : "");
+
+    function card(title, body, chipText, chipCls) {
+      var c = el("div", "card");
+      if (title || chipText) {
+        var top = el("div", "card-top");
+        if (title) top.appendChild(el("span", "card-title", title));
+        if (chipText) top.appendChild(el("span", "chip " + (chipCls || "plan"), chipText));
+        c.appendChild(top);
+      }
+      if (body) c.appendChild(el("p", "card-body", body));
+      return c;
+    }
+
+    /* التواصل */
+    var wo = $("chOutreach");
+    if (wo) {
+      (C.outreach || []).forEach(function (o) {
+        var c = el("div", "card");
+        var top = el("div", "card-top");
+        top.appendChild(el("span", "card-title", o.name || ""));
+        top.appendChild(el("span", "chip plan", o.status || ""));
+        c.appendChild(top);
+        var meta = [];
+        if (o.kind) meta.push(o.kind);
+        if (o.place) meta.push(o.place);
+        if (o.phone) meta.push(o.phone);
+        c.appendChild(el("div", "fr-meta", meta.join(" · ")));
+        if (o.msg) c.appendChild(el("p", "card-body ch-msg", o.msg));
+        if (o.phoneIntl) {
+          var a = el("a", "fr-link", "افتح واتساب");
+          a.href = "https://wa.me/" + o.phoneIntl + "?text=" + encodeURIComponent(o.msg || "");
+          a.target = "_blank"; a.rel = "noopener";
+          c.appendChild(a);
+        }
+        wo.appendChild(c);
+      });
+      if (!(C.outreach || []).length) wo.appendChild(card("", "مفيش دفعة تواصل مسجلة.", "", ""));
+    }
+
+    /* المنتجات */
+    var wp = $("chProducts");
+    if (wp) {
+      (C.products || []).forEach(function (pr) {
+        var c = card(pr.name, "", pr.line || "", "ok");
+        if (pr.good) c.appendChild(el("p", "card-body", "اللي تمام: " + pr.good));
+        if (pr.bad) c.appendChild(el("p", "card-body", "اللي بيكسر: " + pr.bad));
+        if (pr.missing) c.appendChild(el("p", "card-body", "الناقص: " + pr.missing));
+        if (pr.branch) {
+          var a = el("a", "fr-link", "افتح فرع cleanup/safe");
+          a.href = pr.branch; a.target = "_blank"; a.rel = "noopener";
+          c.appendChild(a);
+        }
+        wp.appendChild(c);
+      });
+    }
+
+    /* مستقل */
+    var ms = $("chMostaqlSub");
+    if (ms) ms.textContent = (C.mostaql && C.mostaql.status) || "";
+    var wm = $("chMostaql");
+    if (wm) {
+      ((C.mostaql && C.mostaql.rows) || []).forEach(function (r) {
+        wm.appendChild(card(r.title || "", r.ref ? "رقم المشروع " + r.ref : "", "مسودة جاهزة", "plan"));
+      });
+    }
+
+    /* المنصات */
+    var wpl = $("chPlatforms");
+    if (wpl) {
+      (C.platforms || []).forEach(function (pf) {
+        wpl.appendChild(card(pf.name || "", "", pf.status || "", pf.cls || "plan"));
+      });
+    }
+
+    /* لينكدإن */
+    var ls = $("chLiSub");
+    if (ls) {
+      ls.textContent = "البروفايل: " + ((C.linkedin && C.linkedin.profile) || "");
+    }
+    var wl = $("chLinkedin");
+    if (wl) {
+      ((C.linkedin && C.linkedin.rows) || []).forEach(function (r) {
+        wl.appendChild(card(r.title || "", "", r.status || "", r.cls || "plan"));
+      });
+    }
   })();
 
   show("office");
