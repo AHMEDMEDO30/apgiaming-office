@@ -1072,6 +1072,11 @@
         if (r.ref) meta.push("رقم " + r.ref);
         c.appendChild(el("div", "fr-meta", meta.join(" · ")));
         if (r.lastCheck) c.appendChild(el("div", "fr-src", "آخر فحص: " + r.lastCheck));
+        if (r.url) {
+          var a3 = el("a", "fr-link", "افتح الوظيفة");
+          a3.href = r.url; a3.target = "_blank"; a3.rel = "noopener";
+          c.appendChild(a3);
+        }
         list.appendChild(c);
       });
     }
@@ -1099,31 +1104,24 @@
       });
     }
 
-    var ofSub = $("jaOffersSub");
-    if (ofSub) ofSub.textContent = "لسه ما اتبعتش — دي فرص لقيتها بس. من وكيل لينكدإن · آخر تحديث " + (J.offersUpdated || "") + " · كلها بلينكاتها.";
-    var ofWrap = $("jaOffers");
-    if (ofWrap) {
-      (J.offers || []).forEach(function (grp) {
-        var head = el("div", "card");
+    var naSub = $("jaOffersSub");
+    if (naSub) naSub.textContent = "فرص اتلقت ومحصلش تقديم عليها — وسبب كل واحدة.";
+    var naWrap = $("jaOffers");
+    if (naWrap) {
+      (J.notApplied || []).forEach(function (j) {
+        var c = el("div", "card");
         var top = el("div", "card-top");
-        top.appendChild(el("span", "card-title", grp.country || ""));
-        top.appendChild(el("span", "chip plan", toArabicDigits((grp.rows || []).length)));
-        head.appendChild(top);
-        ofWrap.appendChild(head);
-        (grp.rows || []).forEach(function (j) {
-          var c = el("div", "card");
-          var t = el("div", "card-top");
-          t.appendChild(el("span", "card-title", j.title || ""));
-          t.appendChild(el("span", "chip plan", j.place || ""));
-          c.appendChild(t);
-          if (j.company) c.appendChild(el("p", "card-body", j.company));
-          if (j.url) {
-            var a = el("a", "fr-link", "افتح الوظيفة");
-            a.href = j.url; a.target = "_blank"; a.rel = "noopener";
-            c.appendChild(a);
-          }
-          ofWrap.appendChild(c);
-        });
+        top.appendChild(el("span", "card-title", j.company || ""));
+        top.appendChild(el("span", "chip wait", "لسه ما اتبعتش"));
+        c.appendChild(top);
+        if (j.title) c.appendChild(el("p", "card-body", j.title));
+        if (j.note) c.appendChild(el("div", "fr-meta", j.note));
+        if (j.url) {
+          var a2 = el("a", "fr-link", "افتح الوظيفة");
+          a2.href = j.url; a2.target = "_blank"; a2.rel = "noopener";
+          c.appendChild(a2);
+        }
+        naWrap.appendChild(c);
       });
     }
 
