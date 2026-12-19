@@ -1272,6 +1272,19 @@
     if (sub) sub.textContent = "آخر تحديث " + (S.updated || "") + (S.note ? " · " + S.note : "");
     var w = $("stList");
     if (!w) return;
+    var CMD_KEY = "apg_site_cmd_v1";
+    function cmds() {
+      try { return JSON.parse(localStorage.getItem(CMD_KEY) || "{}"); } catch (e) { return {}; }
+    }
+    function saveCmd(name, rec) {
+      try { var m = cmds(); m[name] = rec; localStorage.setItem(CMD_KEY, JSON.stringify(m)); } catch (e) {}
+    }
+    function today() {
+      try {
+        return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).format(new Date());
+      } catch (e) { return new Date().toISOString(); }
+    }
+
     (S.rows || []).forEach(function (r) {
       var c = el("div", "card");
       var top = el("div", "card-top");
@@ -1282,6 +1295,50 @@
       if (r.sent) c.appendChild(el("p", "card-body", r.sent));
       if (r.open) c.appendChild(el("p", "card-body", r.open));
       if (r.next) c.appendChild(el("div", "site-next", "الخطوة الجاية: " + r.next));
+
+      /* أمر للمنصة — بيتبعت لنفس جسر الأوامر */
+      var box = el("div", "site-cmd");
+      var inp = el("textarea", "site-cmd-in");
+      inp.setAttribute("rows", "2");
+      inp.placeholder = "اكتب أمرك للمنصة دي (مثال: قدّم على المشروع ده، غيّر الوصف، ارفع صورة)";
+      box.appendChild(inp);
+      var row = el("div", "site-cmd-row");
+      var btn = el("button", "site-cmd-btn", "ابعت الأمر");
+      btn.type = "button";
+      var st = el("span", "site-cmd-state", "");
+      row.appendChild(btn);
+      row.appendChild(st);
+      box.appendChild(row);
+      c.appendChild(box);
+
+      var last = cmds()[r.name || ""];
+      if (last) {
+        st.textContent = "آخر أمر (" + last.at + "): " + last.text.slice(0, 60) + (last.text.length > 60 ? "…" : "") + " — " + (last.status || "");
+        st.className = "site-cmd-state " + (last.ok ? "ok" : "bad");
+      }
+
+      btn.addEventListener("click", function () {
+        var text = (inp.value || "").trim();
+        if (!text) { inp.focus(); return; }
+        var at = today();
+        var payload = "[" + (r.name || "") + "] " + at + " — " + text;
+        btn.disabled = true;
+        st.className = "site-cmd-state";
+        st.textContent = "بيتبعت…";
+        sendCommand("المواقع — " + (r.name || ""), payload, function () {
+          saveCmd(r.name || "", { text: text, at: at, status: "اتبعت", ok: true });
+          st.className = "site-cmd-state ok";
+          st.textContent = "آخر أمر (" + at + "): " + text.slice(0, 60) + (text.length > 60 ? "…" : "") + " — اتبعت";
+          inp.value = "";
+          btn.disabled = false;
+        }, function () {
+          saveCmd(r.name || "", { text: text, at: at, status: "فشل الإرسال", ok: false });
+          st.className = "site-cmd-state bad";
+          st.textContent = "الأمر مابعتش — جرّب تاني";
+          btn.disabled = false;
+        });
+      });
+
       w.appendChild(c);
     });
   })();
