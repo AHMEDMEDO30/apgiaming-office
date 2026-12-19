@@ -431,7 +431,7 @@ ul,ol{list-style:none;padding:0}
 .tabbar{
   flex:0 0 auto;
   height:var(--tabbar-h);
-  display:grid;grid-template-columns:repeat(7,1fr);
+  display:grid;grid-template-columns:repeat(8,1fr);
   background:var(--bg);
   border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom);
@@ -439,7 +439,7 @@ ul,ol{list-style:none;padding:0}
 .tab{
   position:relative;
   display:flex;align-items:center;justify-content:center;
-  font-size:10.5px;font-weight:600;color:var(--dim);white-space:nowrap;
+  font-size:10px;font-weight:600;color:var(--dim);white-space:normal;line-height:1.2;text-align:center;
 }
 .tab span{padding-top:2px}
 .tab.is-active{color:var(--text)}
@@ -587,3 +587,6 @@ ul,ol{list-style:none;padding:0}
 
 /* نص كفيل المصحح */
 .kf-text{white-space:pre-wrap;line-height:1.95}
+
+/* سطر الخطوة الجاية في كارت المنصة */
+.site-next{margin-top:6px;padding-top:8px;border-top:1px solid var(--line-soft);font-size:12.5px;color:var(--accent);font-weight:600}
