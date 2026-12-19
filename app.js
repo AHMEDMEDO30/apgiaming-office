@@ -260,29 +260,84 @@
   });
 
 
-  /* ---------------- آخر اللي وصل للشيت (JSONP) ---------------- */
+  /* ---------------- جسر الشيت: fetch + إعادة محاولة + كاش محلي ---------------- */
+  var SHEET_STAMP_FMT = null;
+  function sheetStamp(ts) {
+    try {
+      if (!SHEET_STAMP_FMT) SHEET_STAMP_FMT = new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" });
+      return SHEET_STAMP_FMT.format(new Date(ts));
+    } catch (e) { return ""; }
+  }
+  function sheetCacheRead(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !o.rows || !o.rows.length) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function sheetCacheWrite(key, rows) {
+    try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), rows: rows })); } catch (e) { /* التخزين ممتلئ أو مقفول */ }
+  }
+  function bridgeFetch(url, ms) {
+    return new Promise(function (resolve, reject) {
+      var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      var timer = setTimeout(function () {
+        try { if (ctl) ctl.abort(); } catch (e) {}
+        reject(new Error("timeout"));
+      }, ms);
+      fetch(url, { cache: "no-store", signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function (j) { clearTimeout(timer); resolve(j); })
+        .catch(function (e) { clearTimeout(timer); reject(e); });
+    });
+  }
+  function bridgeJsonp(limit, ms) {
+    return new Promise(function (resolve, reject) {
+      var name = "apgCb" + Math.floor(Math.random() * 1e9);
+      var sc = document.createElement("script");
+      var done = false;
+      var timer = setTimeout(function () { finish(new Error("timeout")); }, ms);
+      function finish(err, data) {
+        if (done) return; done = true;
+        clearTimeout(timer);
+        try { delete window[name]; } catch (e) { window[name] = null; }
+        if (sc.parentNode) sc.parentNode.removeChild(sc);
+        if (err) reject(err); else resolve(data);
+      }
+      window[name] = function (data) { finish(null, data); };
+      sc.onerror = function () { finish(new Error("load")); };
+      sc.src = BRIDGE_URL + (BRIDGE_URL.indexOf("?") >= 0 ? "&" : "?") + "callback=" + name + "&limit=" + limit;
+      document.body.appendChild(sc);
+    });
+  }
+  /* المحاولة الأولى + إعادتين تلقائيين، وبعدهم JSONP، وبعدهم الكاش */
+  function readBridge(limit, cacheKey, ok, fail) {
+    var url = BRIDGE_URL + (BRIDGE_URL.indexOf("?") >= 0 ? "&" : "?") + "limit=" + limit;
+    var tries = 0;
+    var MAX = 3;
+    function good(rows) { sheetCacheWrite(cacheKey, rows); ok(rows); }
+    function attempt() {
+      tries++;
+      bridgeFetch(url, 9000).then(good).catch(function () {
+        if (tries < MAX) { setTimeout(attempt, 900 * tries); return; }
+        bridgeJsonp(limit, 12000).then(good).catch(function () { fail(tries + 1); });
+      });
+    }
+    attempt();
+  }
+  function retryBtn(onClick) {
+    var b = el("button", "retry-btn", "جرّب تاني");
+    b.type = "button";
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  /* ---------------- آخر اللي وصل للشيت ---------------- */
   (function () {
     var wrap = $("sheetFeed");
     if (!wrap || D.public) return;
-
-    function jsonp(url, cb) {
-      var name = "apgCb" + Math.floor(Math.random() * 1e9);
-      var s = document.createElement("script");
-      var done = false;
-      window[name] = function (data) {
-        if (done) return; done = true;
-        try { cb(data); } catch (e) {}
-        try { delete window[name]; } catch (e) { window[name] = null; }
-        if (s.parentNode) s.parentNode.removeChild(s);
-      };
-      s.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "callback=" + name + "&limit=12";
-      s.onerror = function () {
-        if (done) return; done = true;
-        wrap.innerHTML = "";
-        wrap.appendChild(el("p", "feed-empty", "مش قادر يقرا الشيت دلوقتي. الشبكة أو الصلاحية."));
-      };
-      document.body.appendChild(s);
-    }
 
     function fmtTs(v) {
       try {
@@ -294,7 +349,7 @@
       } catch (e) { return String(v); }
     }
 
-    jsonp(BRIDGE_URL, function (rows) {
+    function paint(rows) {
       wrap.innerHTML = "";
       var body = (rows || []).slice(1).reverse().slice(0, 8);
       if (!body.length) {
@@ -311,7 +366,23 @@
         item.appendChild(el("p", "feed-cmd", cmd));
         wrap.appendChild(item);
       });
-    });
+    }
+    function start() {
+      wrap.innerHTML = "";
+      wrap.appendChild(el("p", "feed-empty", "بيقرا من الشيت…"));
+      readBridge(12, "apg.sheet.feed.v1", paint, function () {
+        var cached = sheetCacheRead("apg.sheet.feed.v1");
+        wrap.innerHTML = "";
+        if (cached) {
+          paint(cached.rows);
+          wrap.appendChild(el("p", "feed-empty", "الشيت مش رادّ دلوقتي — دي آخر نسخة محفوظة · آخر تحديث ناجح: " + sheetStamp(cached.ts)));
+        } else {
+          wrap.appendChild(el("p", "feed-empty", "مش قادر يقرا الشيت دلوقتي، ومفيش نسخة محفوظة."));
+        }
+        wrap.appendChild(retryBtn(start));
+      });
+    }
+    start();
   })();
 
   /* ---------------- goal + plan + finance + launch ---------------- */
@@ -1503,22 +1574,22 @@
         });
         if (sub) sub.textContent = "بتتقرا من الشيت · " + toArabicDigits(offers.length) + " عرض مسجل.";
       }
-      function jsonp(url, cb) {
-        var name = "apgOff" + Math.floor(Math.random() * 1e9);
-        var sc = document.createElement("script");
-        var done = false;
-        window[name] = function (data) {
-          if (done) return; done = true;
-          try { cb(data); } catch (e) {}
-          try { delete window[name]; } catch (e) { window[name] = null; }
-          if (sc.parentNode) sc.parentNode.removeChild(sc);
-        };
-        sc.src = url + (url.indexOf("?") >= 0 ? "&" : "?") + "callback=" + name + "&limit=200";
-        sc.onerror = function () { if (done) return; done = true; empty("مش قادر يقرا الشيت دلوقتي."); };
-        document.body.appendChild(sc);
+      function start() {
+        empty("بيقرا من الشيت…");
+        if (sub) sub.textContent = "بيقرا من الشيت…";
+        readBridge(200, "apg.sheet.offers.v1", render, function () {
+          var cached = sheetCacheRead("apg.sheet.offers.v1");
+          if (cached) {
+            render(cached.rows);
+            if (sub) sub.textContent = "الشيت مش رادّ دلوقتي — دي آخر نسخة محفوظة · آخر تحديث ناجح: " + sheetStamp(cached.ts);
+          } else {
+            empty("مش قادر يقرا الشيت دلوقتي، ومفيش نسخة محفوظة.");
+            if (sub) sub.textContent = "فشلت المحاولات. اضغط «جرّب تاني».";
+          }
+          wrap.appendChild(retryBtn(start));
+        });
       }
-      empty("بيقرا من الشيت…");
-      jsonp(BRIDGE_URL, render);
+      start();
     })();
 
   })();
