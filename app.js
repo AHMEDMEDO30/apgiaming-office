@@ -1306,6 +1306,571 @@
       return c;
     }
 
+    /* التواصل وردود العملاء — نفس الزرارين، ونص قابل للتعديل */
+    var isAndroid = /Android/i.test(navigator.userAgent || "");
+    function renderWa(list, box, emptyText) {
+      if (!box) return;
+      (list || []).forEach(function (o) {
+        var c = el("div", "wa-card");
+        var head = el("div", "wa-head");
+        var left = el("div", "");
+        left.appendChild(el("div", "wa-name", o.name || ""));
+        left.appendChild(el("div", "wa-area", [o.kind, o.place].filter(Boolean).join(" · ")));
+        head.appendChild(left);
+        var chip = el("span", "chip plan", o.status || "");
+        head.appendChild(chip);
+        c.appendChild(head);
+
+        if (o.note) c.appendChild(el("p", "card-body", o.note));
+
+        var phone = (o.phoneIntl || "").replace(/[^0-9]/g, "");
+
+        var ta = el("textarea", "wa-edit");
+        ta.value = o.msg || "";
+        ta.setAttribute("rows", "5");
+        c.appendChild(ta);
+
+        var act = el("div", "wa-actions");
+        var aBiz = el("a", "wa-btn", "واتساب أعمال");
+        var aNorm = el("a", "wa-alt", "واتساب عادي");
+        [aBiz, aNorm].forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; });
+        act.appendChild(aBiz);
+        act.appendChild(aNorm);
+        if (o.phone) act.appendChild(el("span", "wa-num", o.phone));
+        c.appendChild(act);
+        if (o.at) c.appendChild(el("p", "fr-src", "ردّت " + o.at));
+
+        function refresh() {
+          var text = encodeURIComponent(ta.value || "");
+          var waUrl = "https://wa.me/" + phone + "?text=" + text;
+          var intentUrl = "intent://send?phone=" + phone + "&text=" + text +
+            "#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end";
+          aNorm.href = waUrl;
+          aBiz.href = isAndroid ? intentUrl : waUrl;
+        }
+        refresh();
+        ta.addEventListener("input", refresh);
+        ta.addEventListener("change", refresh);
+
+        box.appendChild(c);
+      });
+      if (!(list || []).length) box.appendChild(card("", emptyText, "", ""));
+    }
+    renderWa(C.replies, $("chReplies"), "مفيش ردود عملاء لسه.");
+    renderWa(C.outreach, $("chOutreach"), "مفيش دفعة تواصل مسجلة.");
+
+    /* المنتجات */
+    var pWrap = $("products");
+    if (pWrap && D.products) {
+      D.products.forEach(function (pr) {
+        var c = el("div", "card");
+        var top = el("div", "card-top");
+        top.appendChild(el("span", "card-title", pr.name));
+        c.appendChild(top);
+        if (pr.price) c.appendChild(el("div", "fin-val", pr.price));
+        if (pr.what) c.appendChild(el("p", "card-body", pr.what));
+        pWrap.appendChild(c);
+      });
+    }
+
+    /* خط أنابيب العملاء */
+    var pl = D.pipeline;
+    var plWrap = $("pipeline");
+    if (plWrap && pl) {
+      var sub = $("pipelineSub");
+      if (sub) {
+        sub.textContent = "مؤكد على واتساب " + toArabicDigits((pl.confirmed || []).length) +
+          " · اتبعتلهم " + toArabicDigits((pl.sent || []).length) +
+          " · أرقام ميتة " + toArabicDigits((pl.dead || []).length) +
+          " · ردود " + toArabicDigits(pl.replies || 0) + ".";
+      }
+      [
+        ["مؤكد إن عليهم واتساب", pl.confirmed, "ok"],
+        ["اتبعتلهم ومفيش رد", pl.sent, "wait"],
+        ["أرقام ميتة (مش هتتكرر)", pl.dead, "bad"]
+      ].forEach(function (g) {
+        var c = el("div", "card");
+        var top = el("div", "card-top");
+        top.appendChild(el("span", "card-title", g[0]));
+        top.appendChild(el("span", "chip " + g[2], toArabicDigits((g[1] || []).length)));
+        c.appendChild(top);
+        var names = el("div", "list-names");
+        (g[1] || []).forEach(function (n) { names.appendChild(el("span", "name-pill", n)); });
+        if (!(g[1] || []).length) names.appendChild(el("span", "empty", "مفيش"));
+        c.appendChild(names);
+        plWrap.appendChild(c);
+      });
+    }
+
+    /* سابقة الأعمال */
+    var poWrap = $("portfolio");
+    if (poWrap && D.portfolio) {
+      var psub = $("portfolioSub");
+      if (psub) psub.textContent = "أنظمة اتبنت واشتغلت فعلًا، " + toArabicDigits(D.portfolio.length) + " مشروع. دي اللي بتتحكي في الفيديوهات.";
+      D.portfolio.forEach(function (t) { poWrap.appendChild(el("li", "", t)); });
+    }
+  })();
+
+  /* ---------------- حاجات مش معروفة (في التقارير) ---------------- */
+  (function () {
+    var w = $("unsure"); if (!w || !D.unsure) return;
+    D.unsure.forEach(function (t) {
+      var c = el("div", "card");
+      var top = el("div", "card-top");
+      top.appendChild(el("span", "card-tag", "مش معروف"));
+      c.appendChild(top);
+      c.appendChild(el("p", "card-body", t));
+      w.appendChild(c);
+    });
+  })();
+
+  /* ---------------- لوحة القسم (sheet) ---------------- */
+  var sheetEl = $("sheet");
+
+  function closeSheet() {
+    if (!sheetEl) return;
+    sheetEl.hidden = true;
+    document.body.style.overflow = "";
+  }
+
+  function openDept(id) {
+    var dep = null;
+    (D.departments || []).forEach(function (d) { if (d.id === id) dep = d; });
+    if (!dep || !sheetEl) return;
+
+    $("sheetName").textContent = dep.name;
+    $("sheetRole").textContent = dep.role || "";
+    var ic = $("sheetIcon");
+    ic.textContent = dep.name.slice(0, 1);
+    ic.setAttribute("aria-hidden", "true");
+
+    var body = $("sheetBody");
+    body.innerHTML = "";
+
+    var head = el("div", "sec-head");
+    head.appendChild(el("h2", "sec-title", "حالة القسم"));
+    var st = el("div", "sheet-status");
+    var chip = el("span", "chip", dep.status || "");
+    if (dep.status === "شغال") chip.className = "chip ok";
+    else if (dep.status === "مستني قرار") chip.className = "chip wait";
+    st.appendChild(chip);
+    body.appendChild(head);
+    body.appendChild(st);
+
+    if (dep.december) {
+      var dh = el("div", "sec-head");
+      dh.appendChild(el("h2", "sec-title", "هدف ديسمبر"));
+      body.appendChild(dh);
+      body.appendChild(el("p", "card-body", dep.december));
+    }
+
+    if ((dep.report || []).length) {
+      var rh = el("div", "sec-head");
+      rh.appendChild(el("h2", "sec-title", "تقرير القسم"));
+      body.appendChild(rh);
+      var rl = el("ul", "rep");
+      dep.report.forEach(function (t) { rl.appendChild(el("li", "rep-item", t)); });
+      body.appendChild(rl);
+    }
+
+    if ((dep.open || []).length) {
+      var oh = el("div", "sec-head");
+      oh.appendChild(el("h2", "sec-title", "المفتوح"));
+      body.appendChild(oh);
+      var ol2 = el("ul", "rep");
+      dep.open.forEach(function (t) { ol2.appendChild(el("li", "rep-item warn", t)); });
+      body.appendChild(ol2);
+    }
+
+    /* أمر للقسم */
+    var ch = el("div", "cmd");
+    ch.appendChild(el("h3", "card-title", "أمر للقسم"));
+    ch.appendChild(el("p", "cmd-hint", "اكتب الأمر وهيوصل للشيت باسم القسم."));
+    var ta = el("textarea", "note-line");
+    ta.setAttribute("rows", "3");
+    ta.setAttribute("placeholder", "مثال: ابدأ بكافيهين النهاردة");
+    var act = el("div", "cmd-actions");
+    var send = el("button", "send", "ابعت");
+    send.type = "button";
+    var out = el("p", "cmd-out", "");
+    send.addEventListener("click", function () {
+      var txt = (ta.value || "").trim();
+      if (!txt) { out.textContent = "اكتب الأمر الأول."; return; }
+      send.disabled = true;
+      out.textContent = "بيبعت…";
+      sendCommand(dep.name, txt, function () {
+        out.textContent = "اتبعت للشيت.";
+        ta.value = "";
+        send.disabled = false;
+      }, function () {
+        out.textContent = "مش عارف أبعت دلوقتي. جرّب تاني.";
+        send.disabled = false;
+      });
+    });
+    act.appendChild(send);
+    ch.appendChild(ta);
+    ch.appendChild(act);
+    ch.appendChild(out);
+    body.appendChild(ch);
+
+    sheetEl.hidden = false;
+    document.body.style.overflow = "hidden";
+    body.scrollTop = 0;
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function (b) {
+    b.addEventListener("click", closeSheet);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && sheetEl && !sheetEl.hidden) closeSheet();
+  });
+
+  /* ---------------- ابدأ بكافيهين النهاردة ---------------- */
+  (function () {
+    var O = D.outreach, w = $("outreach");
+    if (!w || !O) return;
+    var sub = $("outreachSub");
+    if (sub) sub.textContent = O.date + " · " + O.note;
+
+    (O.rows || []).forEach(function (r) {
+      var c = el("div", "wa-card");
+      var head = el("div", "wa-head");
+      var left = el("div", "");
+      left.appendChild(el("div", "wa-name", r.name));
+      left.appendChild(el("div", "wa-area", r.area));
+      head.appendChild(left);
+      c.appendChild(head);
+      if (r.why) c.appendChild(el("div", "wa-why", r.why));
+      if (r.confidence) {
+        var conf = el("div", "wa-conf");
+        conf.appendChild(el("span", "chip wait", "تأكيد الرقم"));
+        conf.appendChild(el("span", "wa-conf-t", r.confidence));
+        c.appendChild(conf);
+      }
+      var act = el("div", "wa-actions");
+      var phone = (r.phoneIntl || "").replace(/[^0-9]/g, "");
+      var text = encodeURIComponent(r.msg || "");
+      var waUrl = "https://wa.me/" + phone + "?text=" + text;
+      var intentUrl = "intent://send?phone=" + phone + "&text=" + text +
+        "#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end";
+      var isAndroid = /Android/i.test(navigator.userAgent || "");
+      if (phone) {
+        var a = el("a", "wa-btn", isAndroid ? "ابعت واتساب بزنس" : "ابعت واتساب");
+        a.href = isAndroid ? intentUrl : waUrl;
+        a.target = "_blank";
+        a.rel = "noopener";
+        act.appendChild(a);
+        var a2 = el("a", "wa-alt", "واتساب العادي");
+        a2.href = waUrl;
+        a2.target = "_blank";
+        a2.rel = "noopener";
+        act.appendChild(a2);
+      }
+      if (r.phone) act.appendChild(el("span", "wa-num", r.phone));
+      c.appendChild(act);
+      w.appendChild(c);
+    });
+  })();
+
+  /* ---------------- تقارير للإدارة العليا ---------------- */
+  (function () {
+    var w = $("reportsFeed");
+    if (!w || !D.reportsFeed) return;
+    D.reportsFeed.forEach(function (rep) {
+      var c = el("div", "rep-card");
+      c.appendChild(el("div", "rep-date", rep.date));
+      c.appendChild(el("h3", "card-title", rep.title));
+      if ((rep.done || []).length) {
+        c.appendChild(el("div", "rep-h", "اللي اتعمل"));
+        var ul = el("ul", "rep-list");
+        rep.done.forEach(function (t) { ul.appendChild(el("li", "", t)); });
+        c.appendChild(ul);
+      }
+      if ((rep.numbers || []).length) {
+        c.appendChild(el("div", "rep-h", "الأرقام"));
+        var ul2 = el("ul", "rep-list");
+        rep.numbers.forEach(function (t) { ul2.appendChild(el("li", "", t)); });
+        c.appendChild(ul2);
+      }
+      if ((rep.blocked || []).length) {
+        c.appendChild(el("div", "rep-h", "الواقف"));
+        var ul3 = el("ul", "rep-list");
+        rep.blocked.forEach(function (t) { ul3.appendChild(el("li", "warn", t)); });
+        c.appendChild(ul3);
+      }
+      w.appendChild(c);
+    });
+  })();
+
+  /* ---------------- النسخة المنشورة: أرقام مجمّعة بس ----------------
+     الصفحة دي عامة. مفيش أسماء ناس ولا شركات ولا أرقام موبايل ولا فلوس.
+     التفاصيل الكاملة بتتبعت للمالك على الشات. */
+  if (D.public) {
+    function hideBlock(node) {
+      if (!node) return;
+      var head = node.previousElementSibling;
+      if (head && head.classList && head.classList.contains("sec-head")) head.style.display = "none";
+      node.style.display = "none";
+    }
+    function hideHead(id) {
+      var n = $(id); if (!n) return;
+      var h = n.closest(".sec-head"); if (h) h.style.display = "none";
+    }
+
+    /* عدّادات بدل أرقام الفلوس */
+    var kpis = document.querySelectorAll(".today-kpis .kpi");
+    var agg = [
+      ["طلبات تواصل لينكدإن", toArabicDigits((D.linkedin && D.linkedin.sentCount) || 0),
+        toArabicDigits((D.linkedin && D.linkedin.acceptedCount) || 0) + " قبول · " +
+        toArabicDigits((D.linkedin && D.linkedin.repliesCount) || 0) + " ردود"],
+      ["عروض فريلانس مقدّمة", toArabicDigits((D.freelance && D.freelance.platforms ? D.freelance.platforms.reduce(function (a, x) { return a + (x.count || 0); }, 0) : 0)), "برّه على المنصات"],
+      ["ردود على العروض", toArabicDigits((D.linkedin && D.linkedin.repliesCount) || 0), "مفيش رد لحد دلوقتي"],
+      ["بوستات منشورة", toArabicDigits((D.linkedin && D.linkedin.postsCount) || 0),
+        (D.linkedin && D.linkedin.nextPost ? "الجاي: " + D.linkedin.nextPost : "")]
+    ];
+    Array.prototype.forEach.call(kpis, function (card, i) {
+      var a = agg[i]; if (!a) return;
+      var lab = card.querySelector(".kpi-label"); if (lab) lab.textContent = a[0];
+      var num = card.querySelector(".kpi-num"); if (num) num.textContent = a[1];
+      var sub = card.querySelector(".kpi-sub"); if (sub) sub.textContent = a[2];
+      var bar = card.querySelector(".bar"); if (bar) bar.style.display = "none";
+    });
+    var strip = $("todayStrip");
+    if (strip) strip.textContent = "العدّادات دي بتتحدّث كل يوم. التفاصيل الكاملة بتتبعت للمالك على الشات.";
+    var qDec = $("quickDecisions");
+    if (qDec) qDec.textContent = toArabicDigits((D.departments || []).length);
+    var qOffers = $("quickOffers");
+    if (qOffers) qOffers.textContent = toArabicDigits((D.freelance && D.freelance.platforms ? D.freelance.platforms.reduce(function (a, x) { return a + (x.count || 0); }, 0) : 0));
+    var pSub = $("portfolioSub");
+    if (pSub) pSub.textContent = "أنظمة اتبنت واشتغلت فعلًا. دي اللي بتتحكي في الفيديوهات.";
+
+    /* اللي مش بيتنشر */
+    hideHead("outreachSub"); hideBlock($("outreach"));
+    hideHead("frSub"); hideBlock($("frFollow")); hideBlock($("frTotal")); hideBlock($("freelance"));
+    hideBlock($("finance")); hideHead("finance");
+    hideBlock(document.querySelector(".goal-card"));
+    hideBlock($("decisions")); hideHead("decisions");
+    hideBlock($("sheetFeed"));
+    hideBlock(document.querySelector(".board-link"));
+    hideBlock($("unsure"));
+    hideBlock($("pipeline")); hideHead("pipelineSub");
+    hideHead("liSub");
+    hideBlock($("liSent"));
+    hideBlock(document.querySelector("#view-reports .board-link"));
+
+    /* لينكدإن: عنوان قسم الأسماء يتشال مع القايمة */
+    var liHeads = document.querySelectorAll("#view-linkedin .sec-head");
+    Array.prototype.forEach.call(liHeads, function (h) {
+      var t = h.querySelector(".sec-title");
+      if (t && /طلبات التواصل/.test(t.textContent)) h.style.display = "none";
+    });
+    var liSubEl = $("liSub");
+    if (liSubEl) liSubEl.textContent = "عدّادات مجمّعة بس · آخر تحديث " + ((D.linkedin && D.linkedin.updated) || "");
+  }
+
+  /* ---------------- تبويب الوظايف ---------------- */
+  (function () {
+    var J = D.jobApps;
+    var root = $("view-jobs");
+    if (!J || !root) return;
+
+    var sub = $("jaSub");
+    if (sub) sub.textContent = "آخر تحديث " + (J.updated || "") + (J.note ? " · " + J.note : "");
+
+    function kpi(label, val) {
+      var c = el("div", "card");
+      c.appendChild(el("div", "num-label", label));
+      c.appendChild(el("div", "num-value", toArabicDigits(val)));
+      return c;
+    }
+    var k = $("jaKpis");
+    if (k) {
+      k.appendChild(kpi("تقديمات مرسلة", J.sentCount || 0));
+      k.appendChild(kpi("ردود", J.repliesCount || 0));
+    }
+
+    var JOB_KEY = "apg_job_cmd_v1";
+    function jobCmds() {
+      try { return JSON.parse(localStorage.getItem(JOB_KEY) || "{}"); } catch (e) { return {}; }
+    }
+    function saveJobCmd(key, rec) {
+      try { var m = jobCmds(); m[key] = rec; localStorage.setItem(JOB_KEY, JSON.stringify(m)); } catch (e) {}
+    }
+    function stamp() {
+      try {
+        return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" }).format(new Date());
+      } catch (e) { return new Date().toISOString(); }
+    }
+    function jobCmdBox(key, label, onSent) {
+      var box = el("div", "site-cmd");
+      var inp = el("textarea", "site-cmd-in");
+      inp.setAttribute("rows", "2");
+      inp.placeholder = "اكتب أمرك للوظيفة دي (مثال: قدّم عليها، عدّل الرسالة، سيبها)";
+      box.appendChild(inp);
+      var row = el("div", "site-cmd-row");
+      var btn = el("button", "site-cmd-btn", "احفظ وابعت");
+      btn.type = "button";
+      var st = el("span", "site-cmd-state", "");
+      row.appendChild(btn); row.appendChild(st);
+      box.appendChild(row);
+
+      var prev = jobCmds()[key];
+      if (prev) {
+        st.className = "site-cmd-state ok";
+        st.textContent = "محفوظ (" + prev.at + "): " + prev.text.slice(0, 50) + (prev.text.length > 50 ? "…" : "");
+        if (prev.text) inp.value = prev.text;
+      }
+
+      btn.addEventListener("click", function () {
+        var text = (inp.value || "").trim();
+        var at = stamp();
+        if (!text) {
+          saveJobCmd(key, { text: "", at: at, status: "اتمسح" });
+          st.className = "site-cmd-state";
+          st.textContent = "مفيش أمر على الوظيفة دي (" + at + ")";
+          return;
+        }
+        btn.disabled = true;
+        st.className = "site-cmd-state";
+        st.textContent = "بيتبعت…";
+        var payload = "[وظيفة] " + label + " — " + at + " — " + text;
+        sendCommand("الوظايف — " + label, payload, function () {
+          saveJobCmd(key, { text: text, at: at, status: "اتبعت" });
+          st.className = "site-cmd-state ok";
+          st.textContent = "محفوظ (" + at + "): " + text.slice(0, 50) + (text.length > 50 ? "…" : "");
+          btn.disabled = false;
+          if (onSent) onSent();
+        }, function () {
+          st.className = "site-cmd-state bad";
+          st.textContent = "مابعتش — جرّب تاني";
+          btn.disabled = false;
+        });
+      });
+      return box;
+    }
+
+    var rows = J.rows || [];
+    var list = $("jaList");
+    if (list) {
+      if (!rows.length) list.appendChild(el("div", "card", "مفيش تقديمات مسجلة لسه."));
+      rows.forEach(function (r) {
+        var c = el("div", "card");
+        var top = el("div", "card-top");
+        top.appendChild(el("span", "card-title", r.company || ""));
+        var cls = r.status === "رد" ? "chip ok" : (r.status === "محتاج تفعيل" ? "chip bad" : "chip plan");
+        top.appendChild(el("span", cls, r.status || ""));
+        c.appendChild(top);
+        if (r.title) c.appendChild(el("p", "card-body", r.title));
+        var meta = [];
+        if (r.country) meta.push(r.country);
+        if (r.via) meta.push(r.via);
+        if (r.date) meta.push("اتقدم " + r.date);
+        if (r.ref) meta.push("رقم " + r.ref);
+        c.appendChild(el("div", "fr-meta", meta.join(" · ")));
+        if (r.lastCheck) c.appendChild(el("div", "fr-src", "آخر فحص: " + r.lastCheck));
+        if (r.url) {
+          var a3 = el("a", "fr-link", "افتح الوظيفة");
+          a3.href = r.url; a3.target = "_blank"; a3.rel = "noopener";
+          c.appendChild(a3);
+        }
+        c.appendChild(jobCmdBox("app:" + (r.company || "") + ":" + (r.ref || r.title || ""),
+          (r.company || "") + " — " + (r.title || "")));
+        list.appendChild(c);
+      });
+    }
+    var mailN = $("jaMail");
+    if (mailN) mailN.textContent = J.mailNote || "";
+    var actN = $("jaActivate");
+    if (actN) actN.textContent = J.activateNote || "";
+
+    var bl = $("jaBlocked");
+    if (bl) {
+      var blocked = J.blocked || [];
+      if (!blocked.length) bl.appendChild(el("div", "card", "مفيش حاجة واقفة على إيدك."));
+      blocked.forEach(function (r) {
+        var c = el("div", "card");
+        var top = el("div", "card-top");
+        top.appendChild(el("span", "card-title", r.company || ""));
+        top.appendChild(el("span", "chip wait", "واقف"));
+        c.appendChild(top);
+        if (r.title) c.appendChild(el("p", "card-body", r.title));
+        var meta = [];
+        if (r.place) meta.push(r.place);
+        if (r.why) meta.push(r.why);
+        c.appendChild(el("div", "fr-meta", meta.join(" · ")));
+        bl.appendChild(c);
+      });
+    }
+
+    var F = J.focus;
+    var fSub = $("jaFocusSub");
+    if (fSub) fSub.textContent = F ? "الوظيفة اللي عليها الدور دلوقتي." : "";
+    var fWrap = $("jaFocus");
+    if (fWrap && F) {
+      var fc = el("div", "card");
+      var ft = el("div", "card-top");
+      ft.appendChild(el("span", "card-title", F.company || ""));
+      ft.appendChild(el("span", "chip wait", F.status || ""));
+      fc.appendChild(ft);
+      fc.appendChild(el("p", "card-body", (F.title || "") + " — " + (F.country || "") + " — " + (F.via || "")));
+      if (F.note) fc.appendChild(el("div", "fr-meta", F.note));
+      if (F.url) {
+        var fa = el("a", "fr-link", "افتح الوظيفة");
+        fa.href = F.url; fa.target = "_blank"; fa.rel = "noopener";
+        fc.appendChild(fa);
+      }
+      fc.appendChild(jobCmdBox("focus:" + (F.company || ""), (F.company || "") + " — " + (F.title || "")));
+      fWrap.appendChild(fc);
+    }
+
+    var naSub = $("jaOffersSub");
+    if (naSub) naSub.textContent = "فرص اتلقت ومحصلش تقديم عليها — وسبب كل واحدة.";
+    var naWrap = $("jaOffers");
+    if (naWrap) {
+      (J.notApplied || []).forEach(function (j) {
+        var c = el("div", "card");
+        var top = el("div", "card-top");
+        top.appendChild(el("span", "card-title", j.company || ""));
+        top.appendChild(el("span", "chip wait", "لسه ما اتبعتش"));
+        c.appendChild(top);
+        if (j.title) c.appendChild(el("p", "card-body", j.title));
+        if (j.note) c.appendChild(el("div", "fr-meta", j.note));
+        if (j.url) {
+          var a2 = el("a", "fr-link", "افتح الوظيفة");
+          a2.href = j.url; a2.target = "_blank"; a2.rel = "noopener";
+          c.appendChild(a2);
+        }
+        c.appendChild(jobCmdBox("na:" + (j.company || ""), (j.company || "") + " — " + (j.title || "")));
+        naWrap.appendChild(c);
+      });
+    }
+
+
+    var nx = $("jaNext");
+    if (nx) nx.textContent = J.next || "";
+  })();
+
+  /* ---------------- تبويب القنوات: كل حاجة طلعت في الشات ---------------- */
+  (function () {
+    var C = D.channels;
+    var root = $("view-channels");
+    if (!C || !root) return;
+
+    var sub = $("chSub");
+    if (sub) sub.textContent = "آخر تحديث " + (C.updated || "") + (C.note ? " · " + C.note : "");
+
+    function card(title, body, chipText, chipCls) {
+      var c = el("div", "card");
+      if (title || chipText) {
+        var top = el("div", "card-top");
+        if (title) top.appendChild(el("span", "card-title", title));
+        if (chipText) top.appendChild(el("span", "chip " + (chipCls || "plan"), chipText));
+        c.appendChild(top);
+      }
+      if (body) c.appendChild(el("p", "card-body", body));
+      return c;
+    }
+
     /* التواصل — نفس زرارين تقرير اليوم، ونص قابل للتعديل */
     var wo = $("chOutreach");
     if (wo) {
