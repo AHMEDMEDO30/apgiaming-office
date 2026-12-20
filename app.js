@@ -351,21 +351,14 @@
 
     function paint(rows) {
       wrap.innerHTML = "";
-      var body = (rows || []).slice(1).reverse().slice(0, 8);
+      var body = (rows || []).slice(1);
       if (!body.length) {
         wrap.appendChild(el("p", "feed-empty", "مفيش حاجة في الشيت لسه."));
         return;
       }
-      body.forEach(function (r) {
-        var item = el("div", "feed-item");
-        var top = el("div", "feed-top");
-        top.appendChild(el("span", "feed-dept", r[1] || "—"));
-        top.appendChild(el("span", "feed-ts", fmtTs(r[0])));
-        item.appendChild(top);
-        var cmd = String(r[2] || "").split("\n")[0];
-        item.appendChild(el("p", "feed-cmd", cmd));
-        wrap.appendChild(item);
-      });
+      var last = body[body.length - 1] || [];
+      var line = el("p", "feed-empty", "الشيت متزامن · آخر سطر اتسجل: " + fmtTs(last[0]));
+      wrap.appendChild(line);
     }
     function start() {
       wrap.innerHTML = "";
@@ -1321,14 +1314,17 @@
         head.appendChild(chip);
         c.appendChild(head);
 
-        if (o.note) c.appendChild(el("p", "card-body", o.note));
+        if (o.line) c.appendChild(el("p", "card-body", o.line));
 
         var phone = (o.phoneIntl || "").replace(/[^0-9]/g, "");
 
-        var ta = el("textarea", "wa-edit");
-        ta.value = o.msg || "";
-        ta.setAttribute("rows", "5");
-        c.appendChild(ta);
+        var ta = null;
+        if (o.msg) {
+          ta = el("textarea", "wa-edit");
+          ta.value = o.msg;
+          ta.setAttribute("rows", "5");
+          c.appendChild(ta);
+        }
 
         var act = el("div", "wa-actions");
         var aBiz = el("a", "wa-btn", "واتساب أعمال");
@@ -1341,16 +1337,18 @@
         if (o.at) c.appendChild(el("p", "fr-src", "ردّت " + o.at));
 
         function refresh() {
-          var text = encodeURIComponent(ta.value || "");
-          var waUrl = "https://wa.me/" + phone + "?text=" + text;
-          var intentUrl = "intent://send?phone=" + phone + "&text=" + text +
+          var text = ta ? encodeURIComponent(ta.value || "") : "";
+          var waUrl = "https://wa.me/" + phone + (text ? "?text=" + text : "");
+          var intentUrl = "intent://send?phone=" + phone + (text ? "&text=" + text : "") +
             "#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end";
           aNorm.href = waUrl;
           aBiz.href = isAndroid ? intentUrl : waUrl;
         }
         refresh();
-        ta.addEventListener("input", refresh);
-        ta.addEventListener("change", refresh);
+        if (ta) {
+          ta.addEventListener("input", refresh);
+          ta.addEventListener("change", refresh);
+        }
 
         box.appendChild(c);
       });
