@@ -2062,9 +2062,18 @@
         } catch (e) { return String(v); }
       }
       function render(rows) {
-        var offers = (rows || []).slice(1).filter(function (r) {
+        var all = (rows || []).slice(1).filter(function (r) {
           return String(r[2] || "").trim().indexOf("[عرض]") === 0;
         }).reverse();
+        /* الأحدث الأول، وأول سطر لكل عرض هو اللي بيظهر — عشان تحديث الحالة مايعملش كارت تاني */
+        var seenRef = {}, offers = [];
+        all.forEach(function (r) {
+          var txt0 = String(r[2] || "").replace("[عرض]", "").trim();
+          var ref0 = txt0.split(" — ")[0].trim();
+          if (seenRef[ref0]) return;
+          seenRef[ref0] = 1;
+          offers.push(r);
+        });
         if (!offers.length) { empty("مفيش عروض لسه"); if (sub) sub.textContent = "بتتقرا من الشيت — مفيش سطور [عرض] لحد دلوقتي."; return; }
         wrap.innerHTML = "";
         offers.forEach(function (r) {
