@@ -1870,53 +1870,7 @@
       return c;
     }
 
-    /* التواصل — نفس زرارين تقرير اليوم، ونص قابل للتعديل */
-    var wo = $("chOutreach");
-    if (wo) {
-      var isAndroid = /Android/i.test(navigator.userAgent || "");
-      (C.outreach || []).forEach(function (o) {
-        var c = el("div", "wa-card");
-        var head = el("div", "wa-head");
-        var left = el("div", "");
-        left.appendChild(el("div", "wa-name", o.name || ""));
-        left.appendChild(el("div", "wa-area", [o.kind, o.place].filter(Boolean).join(" · ")));
-        head.appendChild(left);
-        var chip = el("span", "chip plan", o.status || "");
-        head.appendChild(chip);
-        c.appendChild(head);
-
-        var phone = (o.phoneIntl || "").replace(/[^0-9]/g, "");
-
-        var ta = el("textarea", "wa-edit");
-        ta.value = o.msg || "";
-        ta.setAttribute("rows", "5");
-        c.appendChild(ta);
-
-        var act = el("div", "wa-actions");
-        var aBiz = el("a", "wa-btn", "واتساب أعمال");
-        var aNorm = el("a", "wa-alt", "واتساب عادي");
-        [aBiz, aNorm].forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; });
-        act.appendChild(aBiz);
-        act.appendChild(aNorm);
-        if (o.phone) act.appendChild(el("span", "wa-num", o.phone));
-        c.appendChild(act);
-
-        function refresh() {
-          var text = encodeURIComponent(ta.value || "");
-          var waUrl = "https://wa.me/" + phone + "?text=" + text;
-          var intentUrl = "intent://send?phone=" + phone + "&text=" + text +
-            "#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end";
-          aNorm.href = waUrl;
-          aBiz.href = isAndroid ? intentUrl : waUrl;
-        }
-        refresh();
-        ta.addEventListener("input", refresh);
-        ta.addEventListener("change", refresh);
-
-        wo.appendChild(c);
-      });
-      if (!(C.outreach || []).length) wo.appendChild(card("", "مفيش دفعة تواصل مسجلة.", "", ""));
-    }
+    /* التواصل وردود العملاء بيترسموا فوق بـrenderWa */
 
     /* المنتجات */
     var wp = $("chProducts");
