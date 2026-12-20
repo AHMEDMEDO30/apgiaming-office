@@ -2083,7 +2083,9 @@
           var c = el("div", "card");
           var top = el("div", "card-top");
           top.appendChild(el("span", "card-title", parts[1] || parts[0] || "عرض"));
-          top.appendChild(el("span", "chip plan", parts[parts.length - 1] || "مسجل"));
+          var st0 = parts[parts.length - 1] || "مسجل";
+          var cls0 = /مستبعد|مرفوض|ملغي|مغلق/.test(st0) ? "bad" : (/مقبول|اتقبل|قيد التنفيذ/.test(st0) ? "ok" : "plan");
+          top.appendChild(el("span", "chip " + cls0, st0));
           c.appendChild(top);
           if (parts[2]) c.appendChild(el("div", "fin-val", parts[2]));
           var meta = [];
