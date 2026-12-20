@@ -144,8 +144,8 @@
 
     fill("todayDate", T.date);
     var G0 = D.goal || {};
-    fill("kpiGap", (G0.gap || T.target) + " جنيه");
-    fill("kpiGapSub", "اتحصّل " + (G0.collected || T.cashMonth) + " من " + (G0.target || T.target) + " · الهدف " + (G0.deadline || ""));
+    fill("kpiGap", (G0.gap && G0.gap !== "—") ? (G0.gap + " جنيه") : "—");
+    fill("kpiGapSub", "الأرقام المالية محفوظة بره المكتب · الهدف " + (G0.deadline || ""));
     fill("kpiToday", T.cashToday);
     fill("kpiOrders", T.orders);
     fill("kpiOrdersSub", T.ordersNote);
@@ -162,7 +162,7 @@
     list("todayNext", T.next, true);
 
     var strip = $("todayStrip");
-    if (strip) strip.textContent = "فاضل " + (G0.gap || T.target) + " جنيه من " + (G0.target || T.target) + " · كاش النهاردة " + T.cashToday + " · " + toArabicDigits((FR.rows || []).length) + " عروض فريلانس برّه";
+    if (strip) strip.textContent = toArabicDigits((FR.rows || []).length) + " عروض فريلانس برّه · الأرقام المالية محفوظة بره المكتب";
   })();
 
   /* ---------------- decisions ---------------- */
@@ -1315,6 +1315,7 @@
         c.appendChild(head);
 
         if (o.line) c.appendChild(el("p", "card-body", o.line));
+        else if (!o.msg) c.appendChild(el("p", "card-body", "النص محفوظ بره المكتب — ابعته من واتساب."));
 
         var phone = (o.phoneIntl || "").replace(/[^0-9]/g, "");
 
