@@ -2070,7 +2070,7 @@
       c.appendChild(top);
       if (o.price) c.appendChild(el("div", "fin-val", o.price));
       var meta = [];
-      if (o.ref) meta.push("رقم " + o.ref);
+      if (o.ref && o.ref !== "—" && o.ref !== "-") meta.push("رقم " + o.ref);
       if (o.days) meta.push("المدة " + o.days);
       if (o.at) meta.push("اتقدم " + o.at);
       if (meta.length) c.appendChild(el("div", "fr-meta", meta.join(" · ")));
