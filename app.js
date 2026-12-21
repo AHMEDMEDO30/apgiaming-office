@@ -127,8 +127,9 @@
     return !!(d && (d.error === "unauthorized" || d.error === "no_token"));
   }
   function authFail() {
+    var had = !!getToken();
     clearToken();
-    showGate("الرمز اللي على الجهاز مرفوض. اكتب الرمز الصح تاني.");
+    showGate(had ? "الرمز اللي على الجهاز مرفوض. اكتب الرمز الصح تاني." : "");
   }
 
   function sendCommand(deptName, cmdText, onOk, onFail) {
