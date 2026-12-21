@@ -14,142 +14,17 @@
      الـ 302 بعد الـ POST معناه نجاح. */
   var BRIDGE_URL = "https://script.google.com/macros/s/AKfycbwyqqD3vgCt_4NZywuPJjLf_Lc59TdK1sTAnzMZEWYTgB8DETwMdvDHYh9CeLl3LXZp/exec";
 
-  /* ---------------- شاشة الرمز ---------------- */
-  var gateEl = null;
-  function showGate(msg) {
-    if (!document.body) return;
-    var old = document.getElementById("apgGateMsg");
-    if (gateEl && old) { if (msg) old.textContent = msg; return; }
-    gateEl = document.createElement("div");
-    gateEl.id = "apgGate";
-    gateEl.setAttribute("dir", "rtl");
-    gateEl.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:rgba(6,10,18,.93);display:flex;align-items:center;justify-content:center;padding:20px;";
-
-    var card = document.createElement("div");
-    card.style.cssText = "max-width:380px;width:100%;background:#111a2b;color:#e9eef7;border:1px solid #22314c;border-radius:16px;padding:20px;text-align:right;box-shadow:0 18px 50px rgba(0,0,0,.45)";
-
-    var h = document.createElement("h2");
-    h.textContent = "رمز الدخول للمكتب";
-    h.style.cssText = "margin:0 0 8px;font-size:18px;font-weight:700";
-
-    var p = document.createElement("p");
-    p.textContent = "المكتب محمي برمز. اكتبه مرة واحدة على الجهاز ده وهيتحفظ، وبيتبعت مع كل نداء.";
-    p.style.cssText = "margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#a9b6cb";
-
-    var inp = document.createElement("input");
-    inp.type = "password";
-    inp.id = "apgGateInput";
-    inp.autocomplete = "current-password";
-    inp.setAttribute("autocapitalize", "off");
-    inp.setAttribute("autocorrect", "off");
-    inp.setAttribute("spellcheck", "false");
-    inp.placeholder = "الرمز";
-    inp.style.cssText = "width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #2b3c58;background:#0b1320;color:#e9eef7;font-size:15px;letter-spacing:1px;direction:ltr;text-align:center";
-
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = "دخول";
-    btn.style.cssText = "width:100%;margin-top:10px;padding:12px;border-radius:10px;border:0;background:#2f7cf6;color:#fff;font-size:15px;font-weight:600;cursor:pointer";
-
-    var st = document.createElement("p");
-    st.id = "apgGateMsg";
-    st.style.cssText = "margin:10px 0 0;font-size:13px;line-height:1.7;color:#ff9a9a;min-height:1em";
-    st.textContent = msg || "";
-
-    function submit() {
-      var v = (inp.value || "").trim();
-      if (!v) { st.style.color = "#ff9a9a"; st.textContent = "اكتب الرمز الأول."; return; }
-      btn.disabled = true;
-      st.style.color = "#a9b6cb";
-      st.textContent = "بيتأكد…";
-      var url = BRIDGE_URL + (BRIDGE_URL.indexOf("?") >= 0 ? "&" : "?") +
-        "action=ping&token=" + encodeURIComponent(v);
-      fetch(url, { cache: "no-store" })
-        .then(function (r) { return r.json(); })
-        .then(function (j) {
-          btn.disabled = false;
-          if (j && j.ok) {
-            saveToken(v);
-            st.style.color = "#7ee0a1";
-            st.textContent = "تمام، بيفتح…";
-            location.reload();
-            return;
-          }
-          if (isTokenError(j)) {
-            st.style.color = "#ff9a9a";
-            st.textContent = "الرمز غلط. راجعه واكتبه تاني.";
-            return;
-          }
-          st.style.color = "#ff9a9a";
-          st.textContent = "الجسر مش رادّ دلوقتي. جرّب تاني بعد شوية.";
-        })
-        .catch(function () {
-          btn.disabled = false;
-          st.style.color = "#ff9a9a";
-          st.textContent = "مش قادر أوصل للجسر. اتأكد من النت وجرّب تاني.";
-        });
-    }
-
-    btn.addEventListener("click", submit);
-    inp.addEventListener("keydown", function (ev) {
-      if (ev.key === "Enter" || ev.keyCode === 13) { ev.preventDefault(); submit(); }
-    });
-
-    card.appendChild(h);
-    card.appendChild(p);
-    card.appendChild(inp);
-    card.appendChild(btn);
-    card.appendChild(st);
-    gateEl.appendChild(card);
-    document.body.appendChild(gateEl);
-    try { inp.focus(); } catch (e) {}
-  }
-
-
-  /* ---------------- رمز الجسر ----------------
-     الشيت محمي برمز. الرمز بيتخزن على الجهاز ده بس (localStorage)،
-     ومش موجود في الكود المنشور، ولا بيتبعت لأي حد. */
-  var TOKEN_KEY = "apg.bridge.token.v2";
-
-  function getToken() {
-    try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
-  }
-  function saveToken(t) {
-    try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {}
-  }
-  function clearToken() {
-    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
-  }
-  function withToken(url) {
-    return url + (url.indexOf("?") >= 0 ? "&" : "?") + "token=" + encodeURIComponent(getToken());
-  }
-  function isTokenError(d) {
-    return !!(d && (d.error === "unauthorized" || d.error === "no_token"));
-  }
-  function authFail() {
-    var had = !!getToken();
-    clearToken();
-    showGate(had ? "الرمز اللي على الجهاز مرفوض. اكتب الرمز الصح تاني." : "");
-  }
-
   function sendCommand(deptName, cmdText, onOk, onFail) {
-    if (!getToken()) {
-      showGate("محتاج رمز الجسر الأول عشان تبعت الأمر.");
-      onFail();
-      return;
-    }
-    var url = withToken(BRIDGE_URL +
-      (BRIDGE_URL.indexOf("?") >= 0 ? "&" : "?") +
-      "action=cmd&dept=" + encodeURIComponent(deptName) +
-      "&cmd=" + encodeURIComponent(cmdText));
-    fetch(url, { cache: "no-store" })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (j && j.ok) { onOk(); return; }
-        if (isTokenError(j)) authFail();
-        onFail();
-      })
-      .catch(function () { onFail(); });
+    var body = new URLSearchParams();
+    body.append("dept", deptName);
+    body.append("cmd", cmdText);
+    try {
+      fetch(BRIDGE_URL, {
+        method: "POST",
+        mode: "no-cors",
+        body: body
+      }).then(function () { onOk(); }, function () { onFail(); });
+    } catch (e) { onFail(); }
   }
 
   function timeNow() {
@@ -431,37 +306,23 @@
         if (sc.parentNode) sc.parentNode.removeChild(sc);
         if (err) reject(err); else resolve(data);
       }
-      window[name] = function (data) {
-        if (data && data.error) { finish(new Error("auth")); return; }
-        finish(null, data);
-      };
+      window[name] = function (data) { finish(null, data); };
       sc.onerror = function () { finish(new Error("load")); };
-      sc.src = withToken(BRIDGE_URL + (BRIDGE_URL.indexOf("?") >= 0 ? "&" : "?") + "callback=" + name + "&limit=" + limit);
+      sc.src = BRIDGE_URL + (BRIDGE_URL.indexOf("?") >= 0 ? "&" : "?") + "callback=" + name + "&limit=" + limit;
       document.body.appendChild(sc);
     });
   }
   /* المحاولة الأولى + إعادتين تلقائيين، وبعدهم JSONP، وبعدهم الكاش */
   function readBridge(limit, cacheKey, ok, fail) {
-    var url = withToken(BRIDGE_URL + (BRIDGE_URL.indexOf("?") >= 0 ? "&" : "?") + "limit=" + limit);
+    var url = BRIDGE_URL + (BRIDGE_URL.indexOf("?") >= 0 ? "&" : "?") + "limit=" + limit;
     var tries = 0;
     var MAX = 3;
-    function good(rows) {
-      if (!rows || rows.error) {
-        if (isTokenError(rows)) authFail();
-        fail(1);
-        return;
-      }
-      sheetCacheWrite(cacheKey, rows);
-      ok(rows);
-    }
+    function good(rows) { sheetCacheWrite(cacheKey, rows); ok(rows); }
     function attempt() {
       tries++;
       bridgeFetch(url, 9000).then(good).catch(function () {
         if (tries < MAX) { setTimeout(attempt, 900 * tries); return; }
-        bridgeJsonp(limit, 12000).then(good).catch(function (err) {
-          if (err && err.message === "auth") { authFail(); fail(1); return; }
-          fail(tries + 1);
-        });
+        bridgeJsonp(limit, 12000).then(good).catch(function () { fail(tries + 1); });
       });
     }
     attempt();
@@ -850,7 +711,9 @@
         top.appendChild(el("span", "chip" + (p2.status === "رد" ? " ok" : ""), p2.status || ""));
         c.appendChild(top);
         if (p2.role) c.appendChild(el("p", "card-body", p2.role));
-        c.appendChild(el("div", "fr-meta", "اتبعت " + (p2.date || "") + (p2.note ? " · " + p2.note : "")));
+        var metaTxt = (p2.date && p2.date !== "—") ? ("اتبعت " + p2.date) : "";
+        if (p2.note) metaTxt = metaTxt ? (metaTxt + " · " + p2.note) : p2.note;
+        if (metaTxt) c.appendChild(el("div", "fr-meta", metaTxt));
         w1.appendChild(c);
       });
     } else empty("liSent", "مفيش طلبات تواصل مسجلة لسه.");
@@ -2262,13 +2125,7 @@
 
   })();
 
-  try {
-    if (location.search.indexOf("reset_token") >= 0) clearToken();
-  } catch (e) {}
-
   show("office");
-
-  if (!getToken()) showGate("");
 
   /* PWA: تسجيل الـservice worker بمسار نسبي */
   if ("serviceWorker" in navigator) {
@@ -2277,4 +2134,3 @@
     });
   }
 })();
-
