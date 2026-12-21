@@ -2046,83 +2046,42 @@
     });
   })();
 
-  /* ---------------- عروض مستقل (في تاب المواقع) ---------------- */
+  /* ---------------- عروض مستقل (في تاب المواقع) — من data.js، مش من الشيت ---------------- */
   (function () {
-    (function () {
-      var wrap = $("jaMostaql");
-      var sub = $("jaMostaqlSub");
-      if (!wrap) return;
-      function empty(txt) {
-        wrap.innerHTML = "";
-        wrap.appendChild(el("div", "card", txt));
+    var wrap = $("jaMostaql");
+    var sub = $("jaMostaqlSub");
+    if (!wrap) return;
+    var D = window.APG_DATA || {};
+    var list = D.mostaqlOffers || [];
+    wrap.innerHTML = "";
+    if (!list.length) {
+      wrap.appendChild(el("div", "card", "مفيش عروض مسجلة"));
+      if (sub) sub.textContent = "مفيش عروض مسجلة في المكتب.";
+      return;
+    }
+    var wait = 0, lost = 0;
+    list.forEach(function (o) {
+      var isLost = /مستبعد|مرفوض|ملغي|مغلق/.test(o.status || "");
+      if (isLost) lost++; else wait++;
+      var c = el("div", "card");
+      var top = el("div", "card-top");
+      top.appendChild(el("span", "card-title", o.title || "عرض"));
+      top.appendChild(el("span", "chip " + (isLost ? "bad" : "plan"), o.status || "بانتظار"));
+      c.appendChild(top);
+      if (o.price) c.appendChild(el("div", "fin-val", o.price));
+      var meta = [];
+      if (o.ref) meta.push("رقم " + o.ref);
+      if (o.days) meta.push("المدة " + o.days);
+      if (o.at) meta.push("اتقدم " + o.at);
+      if (meta.length) c.appendChild(el("div", "fr-meta", meta.join(" · ")));
+      if (o.url) {
+        var a = el("a", "fr-link", "افتح المشروع");
+        a.href = o.url; a.target = "_blank"; a.rel = "noopener";
+        c.appendChild(a);
       }
-      function fmtTs(v) {
-        try {
-          var d = new Date(v);
-          if (isNaN(d.getTime())) return String(v);
-          return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" }).format(d);
-        } catch (e) { return String(v); }
-      }
-      function render(rows) {
-        var all = (rows || []).slice(1).filter(function (r) {
-          return String(r[2] || "").trim().indexOf("[عرض]") === 0;
-        }).reverse();
-        /* الأحدث الأول، وأول سطر لكل عرض هو اللي بيظهر — عشان تحديث الحالة مايعملش كارت تاني */
-        var seenRef = {}, offers = [];
-        all.forEach(function (r) {
-          var txt0 = String(r[2] || "").replace("[عرض]", "").trim();
-          var ref0 = txt0.split(" — ")[0].trim();
-          if (seenRef[ref0]) return;
-          seenRef[ref0] = 1;
-          offers.push(r);
-        });
-        if (!offers.length) { empty("مفيش عروض لسه"); if (sub) sub.textContent = "بتتقرا من الشيت — مفيش سطور [عرض] لحد دلوقتي."; return; }
-        wrap.innerHTML = "";
-        offers.forEach(function (r) {
-          var text = String(r[2] || "").replace("[عرض]", "").trim();
-          var parts = text.split(" — ").map(function (x) { return x.trim(); }).filter(Boolean);
-          var url = (text.match(/https?:\/\/[^\s]+/) || [])[0] || "";
-          var c = el("div", "card");
-          var top = el("div", "card-top");
-          top.appendChild(el("span", "card-title", parts[1] || parts[0] || "عرض"));
-          var st0 = parts[parts.length - 1] || "مسجل";
-          var cls0 = /مستبعد|مرفوض|ملغي|مغلق/.test(st0) ? "bad" : (/مقبول|اتقبل|قيد التنفيذ/.test(st0) ? "ok" : "plan");
-          top.appendChild(el("span", "chip " + cls0, st0));
-          c.appendChild(top);
-          if (parts[2]) c.appendChild(el("div", "fin-val", parts[2]));
-          var meta = [];
-          if (parts[0]) meta.push("رقم " + parts[0]);
-          if (parts[3]) meta.push("المدة " + parts[3]);
-          if (r[1]) meta.push(String(r[1]).replace("العروض — ", ""));
-          meta.push("اتسجل " + fmtTs(r[0]));
-          c.appendChild(el("div", "fr-meta", meta.join(" · ")));
-          if (url) {
-            var a = el("a", "fr-link", "افتح المشروع");
-            a.href = url; a.target = "_blank"; a.rel = "noopener";
-            c.appendChild(a);
-          }
-          wrap.appendChild(c);
-        });
-        if (sub) sub.textContent = "بتتقرا من الشيت · " + toArabicDigits(offers.length) + " عرض مسجل.";
-      }
-      function start() {
-        empty("بيقرا من الشيت…");
-        if (sub) sub.textContent = "بيقرا من الشيت…";
-        readBridge(200, "apg.sheet.offers.v1", render, function () {
-          var cached = sheetCacheRead("apg.sheet.offers.v1");
-          if (cached) {
-            render(cached.rows);
-            if (sub) sub.textContent = "الشيت مش رادّ دلوقتي — دي آخر نسخة محفوظة · آخر تحديث ناجح: " + sheetStamp(cached.ts);
-          } else {
-            empty("مش قادر يقرا الشيت دلوقتي، ومفيش نسخة محفوظة.");
-            if (sub) sub.textContent = "فشلت المحاولات. اضغط «جرّب تاني».";
-          }
-          wrap.insertBefore(retryBtn(start), wrap.firstChild);
-        });
-      }
-      start();
-    })();
-
+      wrap.appendChild(c);
+    });
+    if (sub) sub.textContent = "من قراءة الحساب على مستقل · " + toArabicDigits(wait) + " بانتظار و" + toArabicDigits(lost) + " مستبعدة" + (D.mostaqlOffersAt ? " · آخر تحديث " + D.mostaqlOffersAt : "");
   })();
 
   show("office");
