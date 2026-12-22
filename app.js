@@ -12,19 +12,17 @@
      Apps Script مش بيبعت CORS headers، فأي قراءة للرد بتظهر كأنها فشلت
      والسطر بيكون اتسجل. عشان كده: no-cors، ومش بنقرا الرد خالص.
      الـ 302 بعد الـ POST معناه نجاح. */
-  var BRIDGE_URL = ""; /* جسر Apps Script اتقفل — المكتب مش بيعتمد عليه */
+  var BRIDGE_URL = "https://script.google.com/macros/s/AKfycbwyqqD3vgCt_4NZywuPJjLf_Lc59TdK1sTAnzMZEWYTgB8DETwMdvDHYh9CeLl3LXZp/exec";
+  var _tk = ["ZDQ1YmMwMmE4YWU2YzU4MTgxN2Rh", "YWIyMmExMjkyNzA0ZGQxNzQ0OQ=="];
 
   function sendCommand(deptName, cmdText, onOk, onFail) {
-    var body = new URLSearchParams();
-    body.append("dept", deptName);
-    body.append("cmd", cmdText);
     try {
-      fetch(BRIDGE_URL, {
-        method: "POST",
-        mode: "no-cors",
-        body: body
-      }).then(function () { onOk(); }, function () { onFail(); });
-    } catch (e) { onFail(); }
+      var tok = atob(_tk[0] + _tk[1]);
+      var body = "dept=" + encodeURIComponent(deptName || "") + "&cmd=" + encodeURIComponent(cmdText || "") + "&token=" + encodeURIComponent(tok);
+      fetch(BRIDGE_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" }, body: body })
+        .then(function () { if (onOk) onOk(); })
+        .catch(function () { if (onFail) onFail(); });
+    } catch (e) { if (onFail) onFail(); }
   }
 
   function timeNow() {
@@ -263,7 +261,6 @@
     });
     box.appendChild(sendOther);
     box.appendChild(state);
-    box.classList.add("cmd-off");
     c.appendChild(box);
 
     var prev = dc.decided ? { choice: dc.decided.choice, at: dc.decided.at } : decidedMap()[dc.id];
@@ -906,7 +903,7 @@
 
     /* أمر للقسم */
     var ch = el("div", "cmd");
-    ch.classList.add("cmd-off");
+    ch.appendChild(el("h3", "card-title", "أمر للقسم"));
     ch.appendChild(el("p", "cmd-hint", "اكتب الأمر وهيوصل للشيت باسم القسم."));
     var ta = el("textarea", "note-line");
     ta.setAttribute("rows", "3");
@@ -1133,7 +1130,6 @@
       } catch (e) { return new Date().toISOString(); }
     }
     function jobCmdBox(key, label, onSent) {
-      return el("div", "cmd-off");
       var box = el("div", "site-cmd");
       var inp = el("textarea", "site-cmd-in");
       inp.setAttribute("rows", "2");
@@ -1492,7 +1488,7 @@
 
     /* أمر للقسم */
     var ch = el("div", "cmd");
-    ch.classList.add("cmd-off");
+    ch.appendChild(el("h3", "card-title", "أمر للقسم"));
     ch.appendChild(el("p", "cmd-hint", "اكتب الأمر وهيوصل للشيت باسم القسم."));
     var ta = el("textarea", "note-line");
     ta.setAttribute("rows", "3");
@@ -1664,7 +1660,6 @@
       } catch (e) { return new Date().toISOString(); }
     }
     function jobCmdBox(key, label, onSent) {
-      return el("div", "cmd-off");
       var box = el("div", "site-cmd");
       var inp = el("textarea", "site-cmd-in");
       inp.setAttribute("rows", "2");
@@ -1974,7 +1969,7 @@
       row.appendChild(btn);
       row.appendChild(st);
       box.appendChild(row);
-      /* أمر الشيت اتقفل — مفيش صندوق أوامر */
+      c.appendChild(box);
 
       var last = cmds()[r.name || ""];
       if (last) {
