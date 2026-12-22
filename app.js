@@ -969,6 +969,10 @@
       left.appendChild(el("div", "wa-name", r.name));
       left.appendChild(el("div", "wa-area", r.area));
       head.appendChild(left);
+      if (r.status) {
+        var stc = /مستني|بانتظار/.test(r.status) ? "wait" : (/اتبعتت|تم/.test(r.status) ? "ok" : "plan");
+        head.appendChild(el("span", "chip " + stc, r.status));
+      }
       c.appendChild(head);
       if (r.why) c.appendChild(el("div", "wa-why", r.why));
       if (r.confidence) {
