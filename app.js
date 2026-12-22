@@ -79,7 +79,7 @@
     bt.textContent = "ليدز جديدة جاهزة: " + toArabicDigits(fresh || leads) + " (طهطا) — بحث بس، من غير رسايل";
     bn.hidden = false;
     bb.addEventListener("click", function () {
-      var tab = document.querySelector('.tab[data-view="sites"]');
+      var tab = document.querySelector('.tab[data-view="channels"]');
       if (tab) tab.click();
       setTimeout(function () {
         var el = $("tahtaLeads");
