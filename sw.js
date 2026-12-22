@@ -1,8 +1,7 @@
 /* APGiaming office — service worker (v2).
    كل حاجة من نفس الموقع: network-first مع fallback للكاش، عشان أي تعديل يوصل فورًا.
-   vendor + icons: cache-first (ملفات كبيرة مش بتتغير).
-   أي حاجة برّه الموقع (Apps Script): network only. */
-var CACHE = "apg-office-v1797962764";
+   vendor + icons: cache-first (ملفات كبيرة مش بتتغير). */
+var CACHE = "apg-office-v1797963133";
 var SHELL = [
   "./", "./index.html", "./styles.css", "./app.js", "./data.js",
   "./manifest.json", "./logo.png", "./office3d.js",

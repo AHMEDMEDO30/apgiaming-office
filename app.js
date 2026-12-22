@@ -7,34 +7,6 @@
 
   var $ = function (id) { return document.getElementById(id); };
 
-  /* ---------------- جسر الأوامر ----------------
-     Google Apps Script بيقرا e.parameter، يعني لازم form body مش JSON.
-     Apps Script مش بيبعت CORS headers، فأي قراءة للرد بتظهر كأنها فشلت
-     والسطر بيكون اتسجل. عشان كده: no-cors، ومش بنقرا الرد خالص.
-     الـ 302 بعد الـ POST معناه نجاح. */
-  var BRIDGE_URL = "https://script.google.com/macros/s/AKfycbwyqqD3vgCt_4NZywuPJjLf_Lc59TdK1sTAnzMZEWYTgB8DETwMdvDHYh9CeLl3LXZp/exec";
-  var _tk = ["ZDQ1YmMwMmE4YWU2YzU4MTgxN2Rh", "YWIyMmExMjkyNzA0ZGQxNzQ0OQ=="];
-
-  function sendCommand(deptName, cmdText, onOk, onFail) {
-    try {
-      var tok = atob(_tk[0] + _tk[1]);
-      var body = "dept=" + encodeURIComponent(deptName || "") + "&cmd=" + encodeURIComponent(cmdText || "") + "&token=" + encodeURIComponent(tok);
-      fetch(BRIDGE_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" }, body: body })
-        .then(function () { if (onOk) onOk(); })
-        .catch(function () { if (onFail) onFail(); });
-    } catch (e) { if (onFail) onFail(); }
-  }
-
-  function timeNow() {
-    var d = new Date();
-    try {
-      return new Intl.DateTimeFormat("ar-EG", {
-        hour: "numeric", minute: "2-digit"
-      }).format(d);
-    } catch (e) {
-      return d.toLocaleTimeString();
-    }
-  }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -185,16 +157,6 @@
   })();
 
   /* ---------------- decisions ---------------- */
-  var DEC_KEY = "apg_decisions_v2";
-  function decidedMap() {
-    try { return JSON.parse(localStorage.getItem(DEC_KEY) || "{}"); } catch (e) { return {}; }
-  }
-  function markDecided(id, choice) {
-    try {
-      var m = decidedMap(); m[id] = { choice: choice, at: new Date().toISOString() };
-      localStorage.setItem(DEC_KEY, JSON.stringify(m));
-    } catch (e) {}
-  }
 
   var decWrap = $("decisions");
   D.decisions.forEach(function (dc) {
@@ -209,163 +171,10 @@
     if (dc.note) c.appendChild(el("div", "note-line", dc.note));
     c.appendChild(el("div", "impact", dc.impact));
 
-    var box = el("div", "decide");
-    var hint = el("p", "decide-hint", "اختار واحد، أو اكتب رأيك في سطر:");
-    box.appendChild(hint);
-
-    var btnWrap = el("div", "decide-opts");
-    var other = el("textarea");
-    other.className = "decide-other";
-    other.placeholder = "أو اكتب رأيك هنا";
-    other.setAttribute("aria-label", "رأيك");
-    var sendOther = el("button", "btn send decide-send", "ابعته");
-    var state = el("p", "decide-state");
-    state.hidden = true;
-
-    function submit(choice) {
-      var iso = new Date().toISOString();
-      var cmd = "قرار: " + dc.id + " — " + dc.title +
-                "\nالاختيار: " + choice +
-                "\nالوقت: " + iso;
-      Array.prototype.forEach.call(c.querySelectorAll("button, textarea"), function (b) { b.disabled = true; });
-      state.hidden = false;
-      state.className = "decide-state";
-      state.textContent = "بتبعت…";
-      sendCommand("قرارات", cmd, function () {
-        markDecided(dc.id, choice);
-        chip.className = "chip ok";
-        chip.textContent = "اتبعت رأيك";
-        hint.hidden = true;
-        state.className = "decide-state ok";
-        state.textContent = "اتبعت رأيك: " + choice + " · " + timeNow();
-      }, function () {
-        Array.prototype.forEach.call(c.querySelectorAll("button, textarea"), function (b) { b.disabled = false; });
-        state.className = "decide-state bad";
-        state.textContent = "مابعتهاش — الشبكة قطعت. جرّب تاني.";
-      });
-    }
-
-    dc.options.forEach(function (o) {
-      var b = el("button", "decide-btn", o);
-      b.type = "button";
-      b.addEventListener("click", function () { submit(o); });
-      btnWrap.appendChild(b);
-    });
-    box.appendChild(btnWrap);
-    box.appendChild(other);
-    sendOther.type = "button";
-    sendOther.addEventListener("click", function () {
-      var v = (other.value || "").trim();
-      if (!v) { other.focus(); return; }
-      submit(v);
-    });
-    box.appendChild(sendOther);
-    box.appendChild(state);
-    c.appendChild(box);
-
-    var prev = dc.decided ? { choice: dc.decided.choice, at: dc.decided.at } : decidedMap()[dc.id];
-    if (prev) {
-      chip.className = "chip ok";
-      chip.textContent = "اتبعت رأيك";
-      hint.hidden = true;
-      Array.prototype.forEach.call(c.querySelectorAll("button, textarea"), function (b) { b.disabled = true; });
-      hint.hidden = true;
-      state.hidden = false;
-      state.className = "decide-state ok";
-      state.textContent = "اتبعت رأيك: " + prev.choice;
-    }
-
     decWrap.appendChild(c);
   });
 
 
-  /* ---------------- جسر الشيت: fetch + إعادة محاولة + كاش محلي ---------------- */
-  var SHEET_STAMP_FMT = null;
-  function sheetStamp(ts) {
-    try {
-      if (!SHEET_STAMP_FMT) SHEET_STAMP_FMT = new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" });
-      return SHEET_STAMP_FMT.format(new Date(ts));
-    } catch (e) { return ""; }
-  }
-  function sheetCacheRead(key) {
-    try {
-      var raw = localStorage.getItem(key);
-      if (!raw) return null;
-      var o = JSON.parse(raw);
-      if (!o || !o.rows || !o.rows.length) return null;
-      return o;
-    } catch (e) { return null; }
-  }
-  function sheetCacheWrite(key, rows) {
-    try { localStorage.setItem(key, JSON.stringify({ ts: Date.now(), rows: rows })); } catch (e) { /* التخزين ممتلئ أو مقفول */ }
-  }
-  function bridgeFetch(url, ms) {
-    return new Promise(function (resolve, reject) {
-      var ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-      var timer = setTimeout(function () {
-        try { if (ctl) ctl.abort(); } catch (e) {}
-        reject(new Error("timeout"));
-      }, ms);
-      fetch(url, { cache: "no-store", signal: ctl ? ctl.signal : undefined })
-        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
-        .then(function (j) { clearTimeout(timer); resolve(j); })
-        .catch(function (e) { clearTimeout(timer); reject(e); });
-    });
-  }
-  function bridgeJsonp(limit, ms) {
-    return new Promise(function (resolve, reject) {
-      var name = "apgCb" + Math.floor(Math.random() * 1e9);
-      var sc = document.createElement("script");
-      var done = false;
-      var timer = setTimeout(function () { finish(new Error("timeout")); }, ms);
-      function finish(err, data) {
-        if (done) return; done = true;
-        clearTimeout(timer);
-        try { delete window[name]; } catch (e) { window[name] = null; }
-        if (sc.parentNode) sc.parentNode.removeChild(sc);
-        if (err) reject(err); else resolve(data);
-      }
-      window[name] = function (data) { finish(null, data); };
-      sc.onerror = function () { finish(new Error("load")); };
-      sc.src = BRIDGE_URL + (BRIDGE_URL.indexOf("?") >= 0 ? "&" : "?") + "callback=" + name + "&limit=" + limit;
-      document.body.appendChild(sc);
-    });
-  }
-  /* المحاولة الأولى + إعادتين تلقائيين، وبعدهم JSONP، وبعدهم الكاش */
-  function readBridge(limit, cacheKey, ok, fail) {
-    var url = BRIDGE_URL + (BRIDGE_URL.indexOf("?") >= 0 ? "&" : "?") + "limit=" + limit;
-    var tries = 0;
-    var MAX = 3;
-    function good(rows) { sheetCacheWrite(cacheKey, rows); ok(rows); }
-    function attempt() {
-      tries++;
-      bridgeFetch(url, 9000).then(good).catch(function () {
-        if (tries < MAX) { setTimeout(attempt, 900 * tries); return; }
-        bridgeJsonp(limit, 12000).then(good).catch(function () { fail(tries + 1); });
-      });
-    }
-    attempt();
-  }
-  function retryBtn(onClick) {
-    var b = el("button", "retry-btn", "جرّب تاني");
-    b.type = "button";
-    b.addEventListener("click", onClick);
-    return b;
-  }
-
-  /* ---------------- آخر اللي وصل للشيت ---------------- */
-  (function () {
-    var wrap = $("sheetFeed");
-    if (!wrap || D.public) return;
-    var rows = D.sheetFeed || [];
-    wrap.innerHTML = "";
-    if (!rows.length) {
-      wrap.appendChild(el("p", "feed-empty", "مفيش سطور مسجلة."));
-      return;
-    }
-    var line = el("p", "feed-empty", "آخر سطر في الشيت اتسجل: " + (rows[rows.length - 1].at || "") + (D.sheetFeedAt ? " · القراءة " + D.sheetFeedAt : ""));
-    wrap.appendChild(line);
-  })();
 
   /* ---------------- goal + plan + finance + launch ---------------- */
   (function () {
@@ -901,36 +710,6 @@
       body.appendChild(ol2);
     }
 
-    /* أمر للقسم */
-    var ch = el("div", "cmd");
-    ch.appendChild(el("h3", "card-title", "أمر للقسم"));
-    ch.appendChild(el("p", "cmd-hint", "اكتب الأمر وهيوصل للشيت باسم القسم."));
-    var ta = el("textarea", "note-line");
-    ta.setAttribute("rows", "3");
-    ta.setAttribute("placeholder", "مثال: ابدأ بكافيهين النهاردة");
-    var act = el("div", "cmd-actions");
-    var send = el("button", "send", "ابعت");
-    send.type = "button";
-    var out = el("p", "cmd-out", "");
-    send.addEventListener("click", function () {
-      var txt = (ta.value || "").trim();
-      if (!txt) { out.textContent = "اكتب الأمر الأول."; return; }
-      send.disabled = true;
-      out.textContent = "بيبعت…";
-      sendCommand(dep.name, txt, function () {
-        out.textContent = "اتبعت للشيت.";
-        ta.value = "";
-        send.disabled = false;
-      }, function () {
-        out.textContent = "مش عارف أبعت دلوقتي. جرّب تاني.";
-        send.disabled = false;
-      });
-    });
-    act.appendChild(send);
-    ch.appendChild(ta);
-    ch.appendChild(act);
-    ch.appendChild(out);
-    body.appendChild(ch);
 
     sheetEl.hidden = false;
     document.body.style.overflow = "hidden";
@@ -1078,7 +857,6 @@
     hideBlock($("finance")); hideHead("finance");
     hideBlock(document.querySelector(".goal-card"));
     hideBlock($("decisions")); hideHead("decisions");
-    hideBlock($("sheetFeed"));
     hideBlock(document.querySelector(".board-link"));
     hideBlock($("unsure"));
     hideBlock($("pipeline")); hideHead("pipelineSub");
@@ -1117,66 +895,6 @@
       k.appendChild(kpi("ردود", J.repliesCount || 0));
     }
 
-    var JOB_KEY = "apg_job_cmd_v1";
-    function jobCmds() {
-      try { return JSON.parse(localStorage.getItem(JOB_KEY) || "{}"); } catch (e) { return {}; }
-    }
-    function saveJobCmd(key, rec) {
-      try { var m = jobCmds(); m[key] = rec; localStorage.setItem(JOB_KEY, JSON.stringify(m)); } catch (e) {}
-    }
-    function stamp() {
-      try {
-        return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" }).format(new Date());
-      } catch (e) { return new Date().toISOString(); }
-    }
-    function jobCmdBox(key, label, onSent) {
-      var box = el("div", "site-cmd");
-      var inp = el("textarea", "site-cmd-in");
-      inp.setAttribute("rows", "2");
-      inp.placeholder = "اكتب أمرك للوظيفة دي (مثال: قدّم عليها، عدّل الرسالة، سيبها)";
-      box.appendChild(inp);
-      var row = el("div", "site-cmd-row");
-      var btn = el("button", "site-cmd-btn", "احفظ وابعت");
-      btn.type = "button";
-      var st = el("span", "site-cmd-state", "");
-      row.appendChild(btn); row.appendChild(st);
-      box.appendChild(row);
-
-      var prev = jobCmds()[key];
-      if (prev) {
-        st.className = "site-cmd-state ok";
-        st.textContent = "محفوظ (" + prev.at + "): " + prev.text.slice(0, 50) + (prev.text.length > 50 ? "…" : "");
-        if (prev.text) inp.value = prev.text;
-      }
-
-      btn.addEventListener("click", function () {
-        var text = (inp.value || "").trim();
-        var at = stamp();
-        if (!text) {
-          saveJobCmd(key, { text: "", at: at, status: "اتمسح" });
-          st.className = "site-cmd-state";
-          st.textContent = "مفيش أمر على الوظيفة دي (" + at + ")";
-          return;
-        }
-        btn.disabled = true;
-        st.className = "site-cmd-state";
-        st.textContent = "بيتبعت…";
-        var payload = "[وظيفة] " + label + " — " + at + " — " + text;
-        sendCommand("الوظايف — " + label, payload, function () {
-          saveJobCmd(key, { text: text, at: at, status: "اتبعت" });
-          st.className = "site-cmd-state ok";
-          st.textContent = "محفوظ (" + at + "): " + text.slice(0, 50) + (text.length > 50 ? "…" : "");
-          btn.disabled = false;
-          if (onSent) onSent();
-        }, function () {
-          st.className = "site-cmd-state bad";
-          st.textContent = "مابعتش — جرّب تاني";
-          btn.disabled = false;
-        });
-      });
-      return box;
-    }
-
     var rows = J.rows || [];
     var list = $("jaList");
     if (list) {
@@ -1201,8 +919,6 @@
           a3.href = r.url; a3.target = "_blank"; a3.rel = "noopener";
           c.appendChild(a3);
         }
-        c.appendChild(jobCmdBox("app:" + (r.company || "") + ":" + (r.ref || r.title || ""),
-          (r.company || "") + " — " + (r.title || "")));
         list.appendChild(c);
       });
     }
@@ -1247,7 +963,6 @@
         fa.href = F.url; fa.target = "_blank"; fa.rel = "noopener";
         fc.appendChild(fa);
       }
-      fc.appendChild(jobCmdBox("focus:" + (F.company || ""), (F.company || "") + " — " + (F.title || "")));
       fWrap.appendChild(fc);
     }
 
@@ -1268,7 +983,6 @@
           a2.href = j.url; a2.target = "_blank"; a2.rel = "noopener";
           c.appendChild(a2);
         }
-        c.appendChild(jobCmdBox("na:" + (j.company || ""), (j.company || "") + " — " + (j.title || "")));
         naWrap.appendChild(c);
       });
     }
@@ -1486,36 +1200,6 @@
       body.appendChild(ol2);
     }
 
-    /* أمر للقسم */
-    var ch = el("div", "cmd");
-    ch.appendChild(el("h3", "card-title", "أمر للقسم"));
-    ch.appendChild(el("p", "cmd-hint", "اكتب الأمر وهيوصل للشيت باسم القسم."));
-    var ta = el("textarea", "note-line");
-    ta.setAttribute("rows", "3");
-    ta.setAttribute("placeholder", "مثال: ابدأ بكافيهين النهاردة");
-    var act = el("div", "cmd-actions");
-    var send = el("button", "send", "ابعت");
-    send.type = "button";
-    var out = el("p", "cmd-out", "");
-    send.addEventListener("click", function () {
-      var txt = (ta.value || "").trim();
-      if (!txt) { out.textContent = "اكتب الأمر الأول."; return; }
-      send.disabled = true;
-      out.textContent = "بيبعت…";
-      sendCommand(dep.name, txt, function () {
-        out.textContent = "اتبعت للشيت.";
-        ta.value = "";
-        send.disabled = false;
-      }, function () {
-        out.textContent = "مش عارف أبعت دلوقتي. جرّب تاني.";
-        send.disabled = false;
-      });
-    });
-    act.appendChild(send);
-    ch.appendChild(ta);
-    ch.appendChild(act);
-    ch.appendChild(out);
-    body.appendChild(ch);
 
     sheetEl.hidden = false;
     document.body.style.overflow = "hidden";
@@ -1608,7 +1292,6 @@
     hideBlock($("finance")); hideHead("finance");
     hideBlock(document.querySelector(".goal-card"));
     hideBlock($("decisions")); hideHead("decisions");
-    hideBlock($("sheetFeed"));
     hideBlock(document.querySelector(".board-link"));
     hideBlock($("unsure"));
     hideBlock($("pipeline")); hideHead("pipelineSub");
@@ -1647,66 +1330,6 @@
       k.appendChild(kpi("ردود", J.repliesCount || 0));
     }
 
-    var JOB_KEY = "apg_job_cmd_v1";
-    function jobCmds() {
-      try { return JSON.parse(localStorage.getItem(JOB_KEY) || "{}"); } catch (e) { return {}; }
-    }
-    function saveJobCmd(key, rec) {
-      try { var m = jobCmds(); m[key] = rec; localStorage.setItem(JOB_KEY, JSON.stringify(m)); } catch (e) {}
-    }
-    function stamp() {
-      try {
-        return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" }).format(new Date());
-      } catch (e) { return new Date().toISOString(); }
-    }
-    function jobCmdBox(key, label, onSent) {
-      var box = el("div", "site-cmd");
-      var inp = el("textarea", "site-cmd-in");
-      inp.setAttribute("rows", "2");
-      inp.placeholder = "اكتب أمرك للوظيفة دي (مثال: قدّم عليها، عدّل الرسالة، سيبها)";
-      box.appendChild(inp);
-      var row = el("div", "site-cmd-row");
-      var btn = el("button", "site-cmd-btn", "احفظ وابعت");
-      btn.type = "button";
-      var st = el("span", "site-cmd-state", "");
-      row.appendChild(btn); row.appendChild(st);
-      box.appendChild(row);
-
-      var prev = jobCmds()[key];
-      if (prev) {
-        st.className = "site-cmd-state ok";
-        st.textContent = "محفوظ (" + prev.at + "): " + prev.text.slice(0, 50) + (prev.text.length > 50 ? "…" : "");
-        if (prev.text) inp.value = prev.text;
-      }
-
-      btn.addEventListener("click", function () {
-        var text = (inp.value || "").trim();
-        var at = stamp();
-        if (!text) {
-          saveJobCmd(key, { text: "", at: at, status: "اتمسح" });
-          st.className = "site-cmd-state";
-          st.textContent = "مفيش أمر على الوظيفة دي (" + at + ")";
-          return;
-        }
-        btn.disabled = true;
-        st.className = "site-cmd-state";
-        st.textContent = "بيتبعت…";
-        var payload = "[وظيفة] " + label + " — " + at + " — " + text;
-        sendCommand("الوظايف — " + label, payload, function () {
-          saveJobCmd(key, { text: text, at: at, status: "اتبعت" });
-          st.className = "site-cmd-state ok";
-          st.textContent = "محفوظ (" + at + "): " + text.slice(0, 50) + (text.length > 50 ? "…" : "");
-          btn.disabled = false;
-          if (onSent) onSent();
-        }, function () {
-          st.className = "site-cmd-state bad";
-          st.textContent = "مابعتش — جرّب تاني";
-          btn.disabled = false;
-        });
-      });
-      return box;
-    }
-
     var rows = J.rows || [];
     var list = $("jaList");
     if (list) {
@@ -1731,8 +1354,6 @@
           a3.href = r.url; a3.target = "_blank"; a3.rel = "noopener";
           c.appendChild(a3);
         }
-        c.appendChild(jobCmdBox("app:" + (r.company || "") + ":" + (r.ref || r.title || ""),
-          (r.company || "") + " — " + (r.title || "")));
         list.appendChild(c);
       });
     }
@@ -1777,7 +1398,6 @@
         fa.href = F.url; fa.target = "_blank"; fa.rel = "noopener";
         fc.appendChild(fa);
       }
-      fc.appendChild(jobCmdBox("focus:" + (F.company || ""), (F.company || "") + " — " + (F.title || "")));
       fWrap.appendChild(fc);
     }
 
@@ -1798,7 +1418,6 @@
           a2.href = j.url; a2.target = "_blank"; a2.rel = "noopener";
           c.appendChild(a2);
         }
-        c.appendChild(jobCmdBox("na:" + (j.company || ""), (j.company || "") + " — " + (j.title || "")));
         naWrap.appendChild(c);
       });
     }
@@ -1927,19 +1546,6 @@
     if (sub) sub.textContent = "آخر تحديث " + (S.updated || "") + (S.note ? " · " + S.note : "");
     var w = $("stList");
     if (!w) return;
-    var CMD_KEY = "apg_site_cmd_v1";
-    function cmds() {
-      try { return JSON.parse(localStorage.getItem(CMD_KEY) || "{}"); } catch (e) { return {}; }
-    }
-    function saveCmd(name, rec) {
-      try { var m = cmds(); m[name] = rec; localStorage.setItem(CMD_KEY, JSON.stringify(m)); } catch (e) {}
-    }
-    function today() {
-      try {
-        return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).format(new Date());
-      } catch (e) { return new Date().toISOString(); }
-    }
-
     (S.rows || []).forEach(function (r) {
       var c = el("div", "card");
       var top = el("div", "card-top");
@@ -1955,49 +1561,6 @@
         la.href = r.link; la.target = "_blank"; la.rel = "noopener";
         c.appendChild(la);
       }
-
-      /* أمر للمنصة — بيتبعت لنفس جسر الأوامر */
-      var box = el("div", "site-cmd");
-      var inp = el("textarea", "site-cmd-in");
-      inp.setAttribute("rows", "2");
-      inp.placeholder = "اكتب أمرك للمنصة دي (مثال: قدّم على المشروع ده، غيّر الوصف، ارفع صورة)";
-      box.appendChild(inp);
-      var row = el("div", "site-cmd-row");
-      var btn = el("button", "site-cmd-btn", "ابعت الأمر");
-      btn.type = "button";
-      var st = el("span", "site-cmd-state", "");
-      row.appendChild(btn);
-      row.appendChild(st);
-      box.appendChild(row);
-      c.appendChild(box);
-
-      var last = cmds()[r.name || ""];
-      if (last) {
-        st.textContent = "آخر أمر (" + last.at + "): " + last.text.slice(0, 60) + (last.text.length > 60 ? "…" : "") + " — " + (last.status || "");
-        st.className = "site-cmd-state " + (last.ok ? "ok" : "bad");
-      }
-
-      btn.addEventListener("click", function () {
-        var text = (inp.value || "").trim();
-        if (!text) { inp.focus(); return; }
-        var at = today();
-        var payload = "[" + (r.name || "") + "] " + at + " — " + text;
-        btn.disabled = true;
-        st.className = "site-cmd-state";
-        st.textContent = "بيتبعت…";
-        sendCommand("المواقع — " + (r.name || ""), payload, function () {
-          saveCmd(r.name || "", { text: text, at: at, status: "اتبعت", ok: true });
-          st.className = "site-cmd-state ok";
-          st.textContent = "آخر أمر (" + at + "): " + text.slice(0, 60) + (text.length > 60 ? "…" : "") + " — اتبعت";
-          inp.value = "";
-          btn.disabled = false;
-        }, function () {
-          saveCmd(r.name || "", { text: text, at: at, status: "فشل الإرسال", ok: false });
-          st.className = "site-cmd-state bad";
-          st.textContent = "الأمر مابعتش — جرّب تاني";
-          btn.disabled = false;
-        });
-      });
 
       w.appendChild(c);
     });
