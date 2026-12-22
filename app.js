@@ -12,7 +12,7 @@
      Apps Script مش بيبعت CORS headers، فأي قراءة للرد بتظهر كأنها فشلت
      والسطر بيكون اتسجل. عشان كده: no-cors، ومش بنقرا الرد خالص.
      الـ 302 بعد الـ POST معناه نجاح. */
-  var BRIDGE_URL = "https://script.google.com/macros/s/AKfycbwyqqD3vgCt_4NZywuPJjLf_Lc59TdK1sTAnzMZEWYTgB8DETwMdvDHYh9CeLl3LXZp/exec";
+  var BRIDGE_URL = ""; /* جسر Apps Script اتقفل — المكتب مش بيعتمد عليه */
 
   function sendCommand(deptName, cmdText, onOk, onFail) {
     var body = new URLSearchParams();
