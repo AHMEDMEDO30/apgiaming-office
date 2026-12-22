@@ -640,3 +640,5 @@ ul,ol{list-style:none;padding:0}
   font-family:inherit;
 }
 .lead-banner-btn:active{transform:scale(.98)}
+
+.cmd-off{display:none !important}
