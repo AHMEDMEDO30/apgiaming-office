@@ -2089,14 +2089,23 @@
       c.appendChild(top);
       if (o.area) c.appendChild(el("p", "card-body", o.area));
       if (o.phone) c.appendChild(el("div", "fin-val", o.phone));
-      else c.appendChild(el("p", "card-body", "من غير رقم منشور"));
+      else c.appendChild(el("p", "card-body", "من غير رقم — التواصل من صفحته"));
       var meta = [];
       if (o.source) meta.push("المصدر: " + o.source);
       if (o.note) meta.push(o.note);
       if (meta.length) c.appendChild(el("div", "fr-meta", meta.join(" · ")));
+      var digits = (o.phone || "").replace(/[^0-9]/g, "");
+      if (digits && o.msg) {
+        var wa = "https://wa.me/" + (digits.indexOf("0") === 0 ? "2" + digits : digits) + "?text=" + encodeURIComponent(o.msg);
+        var act = el("div", "wa-actions");
+        var b1 = el("a", "wa-btn", "واتساب بزنس"); b1.href = wa; b1.target = "_blank"; b1.rel = "noopener";
+        var b2 = el("a", "wa-alt", "واتساب عادي"); b2.href = wa; b2.target = "_blank"; b2.rel = "noopener";
+        act.appendChild(b1); act.appendChild(b2);
+        c.appendChild(act);
+      }
       wrap.appendChild(c);
     });
-    if (sub) sub.textContent = "بحث مش رسايل — من غير أزرار إرسال ولا رسايل جاهزة · " + toArabicDigits(list.length) + " مكان" + (D.tahtaLeadsAt ? " · آخر تحديث " + D.tahtaLeadsAt : "");
+    if (sub) sub.textContent = "كل ليد عليه زرارين واتساب ورسالة جاهزة — من غير أزرار إرسال ولا رسايل جاهزة · " + toArabicDigits(list.length) + " مكان" + (D.tahtaLeadsAt ? " · آخر تحديث " + D.tahtaLeadsAt : "");
   })();
 
   show("office");
