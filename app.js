@@ -2038,6 +2038,37 @@
     if (sub) sub.textContent = "من قراءة الحساب على مستقل · " + toArabicDigits(wait) + " بانتظار و" + toArabicDigits(lost) + " مستبعدة" + (D.mostaqlOffersAt ? " · آخر تحديث " + D.mostaqlOffersAt : "");
   })();
 
+  /* ---------------- ليدز طهطا (بحث بس، من غير أي إرسال) ---------------- */
+  (function () {
+    var wrap = $("tahtaLeads");
+    var sub = $("tahtaSub");
+    if (!wrap) return;
+    var D = window.APG_DATA || {};
+    var list = D.tahtaLeads || [];
+    wrap.innerHTML = "";
+    if (!list.length) {
+      wrap.appendChild(el("div", "card", "مفيش ليدز مسجلة"));
+      if (sub) sub.textContent = "مفيش ليدز مسجلة.";
+      return;
+    }
+    list.forEach(function (o) {
+      var c = el("div", "card");
+      var top = el("div", "card-top");
+      top.appendChild(el("span", "card-title", o.name || "مكان"));
+      top.appendChild(el("span", "chip plan", o.status || "جديد"));
+      c.appendChild(top);
+      if (o.area) c.appendChild(el("p", "card-body", o.area));
+      if (o.phone) c.appendChild(el("div", "fin-val", o.phone));
+      else c.appendChild(el("p", "card-body", "من غير رقم منشور"));
+      var meta = [];
+      if (o.source) meta.push("المصدر: " + o.source);
+      if (o.note) meta.push(o.note);
+      if (meta.length) c.appendChild(el("div", "fr-meta", meta.join(" · ")));
+      wrap.appendChild(c);
+    });
+    if (sub) sub.textContent = "بحث مش رسايل — من غير أزرار إرسال ولا رسايل جاهزة · " + toArabicDigits(list.length) + " مكان" + (D.tahtaLeadsAt ? " · آخر تحديث " + D.tahtaLeadsAt : "");
+  })();
+
   show("office");
 
   /* PWA: تسجيل الـservice worker بمسار نسبي */
