@@ -2,7 +2,7 @@
    كل حاجة من نفس الموقع: network-first مع fallback للكاش، عشان أي تعديل يوصل فورًا.
    vendor + icons: cache-first (ملفات كبيرة مش بتتغير).
    أي حاجة برّه الموقع (Apps Script): network only. */
-var CACHE = "apg-office-v1797961816";
+var CACHE = "apg-office-v1797962099";
 var SHELL = [
   "./", "./index.html", "./styles.css", "./app.js", "./data.js",
   "./manifest.json", "./logo.png", "./office3d.js",
