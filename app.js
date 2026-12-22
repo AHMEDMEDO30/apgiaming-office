@@ -263,6 +263,7 @@
     });
     box.appendChild(sendOther);
     box.appendChild(state);
+    box.classList.add("cmd-off");
     c.appendChild(box);
 
     var prev = dc.decided ? { choice: dc.decided.choice, at: dc.decided.at } : decidedMap()[dc.id];
@@ -359,44 +360,14 @@
   (function () {
     var wrap = $("sheetFeed");
     if (!wrap || D.public) return;
-
-    function fmtTs(v) {
-      try {
-        var d = new Date(v);
-        if (isNaN(d.getTime())) return String(v);
-        return new Intl.DateTimeFormat("ar-EG", {
-          day: "numeric", month: "short", hour: "numeric", minute: "2-digit"
-        }).format(d);
-      } catch (e) { return String(v); }
+    var rows = D.sheetFeed || [];
+    wrap.innerHTML = "";
+    if (!rows.length) {
+      wrap.appendChild(el("p", "feed-empty", "مفيش سطور مسجلة."));
+      return;
     }
-
-    function paint(rows) {
-      wrap.innerHTML = "";
-      var body = (rows || []).slice(1);
-      if (!body.length) {
-        wrap.appendChild(el("p", "feed-empty", "مفيش حاجة في الشيت لسه."));
-        return;
-      }
-      var last = body[body.length - 1] || [];
-      var line = el("p", "feed-empty", "الشيت متزامن · آخر سطر اتسجل: " + fmtTs(last[0]));
-      wrap.appendChild(line);
-    }
-    function start() {
-      wrap.innerHTML = "";
-      wrap.appendChild(el("p", "feed-empty", "بيقرا من الشيت…"));
-      readBridge(12, "apg.sheet.feed.v1", paint, function () {
-        var cached = sheetCacheRead("apg.sheet.feed.v1");
-        wrap.innerHTML = "";
-        if (cached) {
-          paint(cached.rows);
-          wrap.appendChild(el("p", "feed-empty", "الشيت مش رادّ دلوقتي — دي آخر نسخة محفوظة · آخر تحديث ناجح: " + sheetStamp(cached.ts)));
-        } else {
-          wrap.appendChild(el("p", "feed-empty", "مش قادر يقرا الشيت دلوقتي، ومفيش نسخة محفوظة."));
-        }
-        wrap.insertBefore(retryBtn(start), wrap.firstChild);
-      });
-    }
-    start();
+    var line = el("p", "feed-empty", "آخر سطر في الشيت اتسجل: " + (rows[rows.length - 1].at || "") + (D.sheetFeedAt ? " · القراءة " + D.sheetFeedAt : ""));
+    wrap.appendChild(line);
   })();
 
   /* ---------------- goal + plan + finance + launch ---------------- */
@@ -935,7 +906,7 @@
 
     /* أمر للقسم */
     var ch = el("div", "cmd");
-    ch.appendChild(el("h3", "card-title", "أمر للقسم"));
+    ch.classList.add("cmd-off");
     ch.appendChild(el("p", "cmd-hint", "اكتب الأمر وهيوصل للشيت باسم القسم."));
     var ta = el("textarea", "note-line");
     ta.setAttribute("rows", "3");
@@ -1162,6 +1133,7 @@
       } catch (e) { return new Date().toISOString(); }
     }
     function jobCmdBox(key, label, onSent) {
+      return el("div", "cmd-off");
       var box = el("div", "site-cmd");
       var inp = el("textarea", "site-cmd-in");
       inp.setAttribute("rows", "2");
@@ -1520,7 +1492,7 @@
 
     /* أمر للقسم */
     var ch = el("div", "cmd");
-    ch.appendChild(el("h3", "card-title", "أمر للقسم"));
+    ch.classList.add("cmd-off");
     ch.appendChild(el("p", "cmd-hint", "اكتب الأمر وهيوصل للشيت باسم القسم."));
     var ta = el("textarea", "note-line");
     ta.setAttribute("rows", "3");
@@ -1692,6 +1664,7 @@
       } catch (e) { return new Date().toISOString(); }
     }
     function jobCmdBox(key, label, onSent) {
+      return el("div", "cmd-off");
       var box = el("div", "site-cmd");
       var inp = el("textarea", "site-cmd-in");
       inp.setAttribute("rows", "2");
@@ -2001,7 +1974,7 @@
       row.appendChild(btn);
       row.appendChild(st);
       box.appendChild(row);
-      c.appendChild(box);
+      /* أمر الشيت اتقفل — مفيش صندوق أوامر */
 
       var last = cmds()[r.name || ""];
       if (last) {
