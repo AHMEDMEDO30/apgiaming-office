@@ -66,7 +66,9 @@
   }
 
   /* ---------------- header ---------------- */
-  $("stamp").textContent = "آخر تحديث " + D.company.updated + (D.company.updatedTime ? " · " + D.company.updatedTime : "");
+  var _bm = document.querySelector('meta[name="apg-build"]');
+  var _build = _bm ? _bm.getAttribute("content") : "";
+  $("stamp").textContent = "آخر تحديث للبيانات " + D.company.updated + (D.company.updatedTime ? " · " + D.company.updatedTime : "") + (_build ? " · آخر نشر " + _build : "");
   $("brandSub").textContent = toArabicDigits(D.departments.length) + " أقسام";
   $("officeName").textContent = D.company.name;
   $("officeSub").textContent = D.company.what + " · " + D.company.place;
