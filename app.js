@@ -68,7 +68,18 @@
   /* ---------------- header ---------------- */
   var _bm = document.querySelector('meta[name="apg-build"]');
   var _build = _bm ? _bm.getAttribute("content") : "";
-  $("stamp").textContent = "آخر تحديث للبيانات " + D.company.updated + (D.company.updatedTime ? " · " + D.company.updatedTime : "") + (_build ? " · آخر نشر " + _build : "");
+  (function () {
+    var st = $("stamp");
+    st.textContent = "";
+    var l1 = document.createElement("span"); l1.className = "stamp-l";
+    l1.textContent = "آخر تحديث للبيانات " + D.company.updated + (D.company.updatedTime ? " · " + D.company.updatedTime : "");
+    st.appendChild(l1);
+    if (_build) {
+      var l2 = document.createElement("span"); l2.className = "stamp-l";
+      l2.textContent = "آخر نشر " + _build;
+      st.appendChild(l2);
+    }
+  })();
   /* بلوك الليدز الجديدة في تقرير اليوم — أي قسم جديد لازم يبان من هنا */
   (function () {
     var bn = $("leadBanner"), bt = $("leadBannerText"), bb = $("leadBannerBtn");
