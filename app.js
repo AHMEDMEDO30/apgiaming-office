@@ -1526,52 +1526,6 @@
     if (e.key === "Escape" && sheetEl && !sheetEl.hidden) closeSheet();
   });
 
-  /* ---------------- ابدأ بكافيهين النهاردة ---------------- */
-  (function () {
-    var O = D.outreach, w = $("outreach");
-    if (!w || !O) return;
-    var sub = $("outreachSub");
-    if (sub) sub.textContent = O.date + " · " + O.note;
-
-    (O.rows || []).forEach(function (r) {
-      var c = el("div", "wa-card");
-      var head = el("div", "wa-head");
-      var left = el("div", "");
-      left.appendChild(el("div", "wa-name", r.name));
-      left.appendChild(el("div", "wa-area", r.area));
-      head.appendChild(left);
-      c.appendChild(head);
-      if (r.why) c.appendChild(el("div", "wa-why", r.why));
-      if (r.confidence) {
-        var conf = el("div", "wa-conf");
-        conf.appendChild(el("span", "chip wait", "تأكيد الرقم"));
-        conf.appendChild(el("span", "wa-conf-t", r.confidence));
-        c.appendChild(conf);
-      }
-      var act = el("div", "wa-actions");
-      var phone = (r.phoneIntl || "").replace(/[^0-9]/g, "");
-      var text = encodeURIComponent(r.msg || "");
-      var waUrl = "https://wa.me/" + phone + "?text=" + text;
-      var intentUrl = "intent://send?phone=" + phone + "&text=" + text +
-        "#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end";
-      var isAndroid = /Android/i.test(navigator.userAgent || "");
-      if (phone) {
-        var a = el("a", "wa-btn", isAndroid ? "ابعت واتساب بزنس" : "ابعت واتساب");
-        a.href = isAndroid ? intentUrl : waUrl;
-        a.target = "_blank";
-        a.rel = "noopener";
-        act.appendChild(a);
-        var a2 = el("a", "wa-alt", "واتساب العادي");
-        a2.href = waUrl;
-        a2.target = "_blank";
-        a2.rel = "noopener";
-        act.appendChild(a2);
-      }
-      if (r.phone) act.appendChild(el("span", "wa-num", r.phone));
-      c.appendChild(act);
-      w.appendChild(c);
-    });
-  })();
 
   /* ---------------- تقارير للإدارة العليا ---------------- */
   (function () {
