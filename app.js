@@ -69,6 +69,25 @@
   var _bm = document.querySelector('meta[name="apg-build"]');
   var _build = _bm ? _bm.getAttribute("content") : "";
   $("stamp").textContent = "آخر تحديث للبيانات " + D.company.updated + (D.company.updatedTime ? " · " + D.company.updatedTime : "") + (_build ? " · آخر نشر " + _build : "");
+  /* بلوك الليدز الجديدة في تقرير اليوم — أي قسم جديد لازم يبان من هنا */
+  (function () {
+    var bn = $("leadBanner"), bt = $("leadBannerText"), bb = $("leadBannerBtn");
+    if (!bn) return;
+    var leads = (D.tahtaLeads || []).length;
+    if (!leads) { bn.hidden = true; return; }
+    var fresh = (D.tahtaLeads || []).filter(function (x) { return /جديد/.test(x.status || ""); }).length;
+    bt.textContent = "ليدز جديدة جاهزة: " + toArabicDigits(fresh || leads) + " (طهطا) — بحث بس، من غير رسايل";
+    bn.hidden = false;
+    bb.addEventListener("click", function () {
+      var tab = document.querySelector('.tab[data-view="sites"]');
+      if (tab) tab.click();
+      setTimeout(function () {
+        var el = $("tahtaLeads");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+    });
+  })();
+
   $("brandSub").textContent = toArabicDigits(D.departments.length) + " أقسام";
   $("officeName").textContent = D.company.name;
   $("officeSub").textContent = D.company.what + " · " + D.company.place;
