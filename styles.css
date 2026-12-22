@@ -626,3 +626,17 @@ ul,ol{list-style:none;padding:0}
 .card-top{flex-wrap:wrap}
 .card-top .card-title{flex:1 1 60%;min-width:0}
 .card-top .chip{white-space:normal;max-width:100%}
+
+/* بلوك الليدز الجديدة في تاب تقرير اليوم */
+.lead-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--s3);
+  background:var(--surf-2);border:1px solid var(--accent);border-radius:var(--r);
+  padding:var(--s3);margin-bottom:var(--s3);
+}
+.lead-banner-t{font-size:14px;font-weight:700;line-height:1.6}
+.lead-banner-btn{
+  background:var(--accent);color:#04121f;border:0;border-radius:999px;
+  padding:10px 16px;font-size:13.5px;font-weight:800;cursor:pointer;white-space:nowrap;
+  font-family:inherit;
+}
+.lead-banner-btn:active{transform:scale(.98)}
