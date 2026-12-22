@@ -955,32 +955,27 @@
     if (e.key === "Escape" && sheetEl && !sheetEl.hidden) closeSheet();
   });
 
-  /* ---------------- ابدأ بكافيهين النهاردة ---------------- */
-  (function () {
-    var O = D.outreach, w = $("outreach");
-    if (!w || !O) return;
-    var sub = $("outreachSub");
-    if (sub) sub.textContent = O.date + " · " + O.note;
 
-    (O.rows || []).forEach(function (r) {
+  /* ---------------- الطابور: إجراء العميل + ناس قالت هترجع ---------------- */
+  (function () {
+    var O = D.outreach;
+    if (!O) return;
+
+    function card(r, withButtons) {
       var c = el("div", "wa-card");
       var head = el("div", "wa-head");
       var left = el("div", "");
       left.appendChild(el("div", "wa-name", r.name));
-      left.appendChild(el("div", "wa-area", r.area));
+      left.appendChild(el("div", "wa-area", r.area || ""));
       head.appendChild(left);
       if (r.status) {
-        var stc = /مستني|بانتظار/.test(r.status) ? "wait" : (/اتبعتت|تم/.test(r.status) ? "ok" : "plan");
+        var stc = /مستني|بانتظار/.test(r.status) ? "wait" : (/متوقف|مش/.test(r.status) ? "bad" : "plan");
         head.appendChild(el("span", "chip " + stc, r.status));
       }
       c.appendChild(head);
       if (r.why) c.appendChild(el("div", "wa-why", r.why));
-      if (r.confidence) {
-        var conf = el("div", "wa-conf");
-        conf.appendChild(el("span", "chip wait", "تأكيد الرقم"));
-        conf.appendChild(el("span", "wa-conf-t", r.confidence));
-        c.appendChild(conf);
-      }
+      (r.facts || []).forEach(function (f) { c.appendChild(el("p", "card-body", f)); });
+      if (!withButtons) return c;
       var act = el("div", "wa-actions");
       var phone = (r.phoneIntl || "").replace(/[^0-9]/g, "");
       var text = encodeURIComponent(r.msg || "");
@@ -991,19 +986,29 @@
       if (phone) {
         var a = el("a", "wa-btn", isAndroid ? "ابعت واتساب بزنس" : "ابعت واتساب");
         a.href = isAndroid ? intentUrl : waUrl;
-        a.target = "_blank";
-        a.rel = "noopener";
+        a.target = "_blank"; a.rel = "noopener";
         act.appendChild(a);
         var a2 = el("a", "wa-alt", "واتساب العادي");
-        a2.href = waUrl;
-        a2.target = "_blank";
-        a2.rel = "noopener";
+        a2.href = waUrl; a2.target = "_blank"; a2.rel = "noopener";
         act.appendChild(a2);
       }
       if (r.phone) act.appendChild(el("span", "wa-num", r.phone));
       c.appendChild(act);
-      w.appendChild(c);
-    });
+      return c;
+    }
+
+    var wc = $("outreachCust"), sc = $("outreachCustSub");
+    if (wc) {
+      wc.innerHTML = "";
+      (O.customer || []).forEach(function (r) { wc.appendChild(card(r, true)); });
+      if (sc) sc.textContent = O.date + " · " + (O.customerNote || "");
+    }
+    var ww = $("outreachWait"), sw = $("outreachWaitSub");
+    if (ww) {
+      ww.innerHTML = "";
+      (O.waiting || []).forEach(function (r) { ww.appendChild(card(r, false)); });
+      if (sw) sw.textContent = O.date + " · " + (O.waitingNote || "");
+    }
   })();
 
   /* ---------------- تقارير للإدارة العليا ---------------- */
