@@ -1363,10 +1363,14 @@
         var aBiz = el("a", "wa-btn", "واتساب أعمال");
         var aNorm = el("a", "wa-alt", "واتساب عادي");
         [aBiz, aNorm].forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; });
-        act.appendChild(aBiz);
-        act.appendChild(aNorm);
+        if (phone) {
+          act.appendChild(aBiz);
+          act.appendChild(aNorm);
+        } else {
+          c.appendChild(el("p", "card-body", "من غير رقم — التواصل من صفحته"));
+        }
         if (o.phone) act.appendChild(el("span", "wa-num", o.phone));
-        c.appendChild(act);
+        if (phone) c.appendChild(act);
         if (o.at) c.appendChild(el("p", "fr-src", "ردّت " + o.at));
 
         function refresh() {
