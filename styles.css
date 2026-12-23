@@ -642,3 +642,22 @@ ul,ol{list-style:none;padding:0}
 .lead-banner-btn:active{transform:scale(.98)}
 
 .cmd-off{display:none !important}
+
+
+/* ===== شاشة قفل المكتب ===== */
+html.apg-locked body > *:not(#apgLock) { visibility: hidden !important; }
+.apglock{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  padding:24px;background:#0a1220;color:#e9eef7;visibility:visible !important;}
+.apglock-box{width:100%;max-width:380px;text-align:center}
+.apglock-brand{font-weight:700;letter-spacing:.08em;color:#8fb4ff;margin-bottom:14px}
+.apglock h1{font-size:1.35rem;margin:0 0 8px}
+.apglock-sub{font-size:.92rem;line-height:1.7;color:#a9b6cc;margin:0 0 20px}
+.apglock form{display:flex;flex-direction:column;gap:10px;text-align:right}
+.apglock label{font-size:.85rem;color:#a9b6cc}
+.apglock input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid #2b3b57;background:#111c2e;
+  color:#e9eef7;font-size:1rem;letter-spacing:.02em}
+.apglock input:focus{outline:2px solid #4d7fe0;outline-offset:1px}
+.apglock button{padding:12px 14px;border-radius:12px;border:0;background:#2f6fe4;color:#fff;font-size:1rem;font-weight:600;cursor:pointer}
+.apglock button:disabled{opacity:.65;cursor:default}
+.apglock-msg{min-height:1.4em;margin:14px 0 0;font-size:.9rem;color:#ffb4a8}
+.apg-lock-btn{cursor:pointer;background:transparent;border:1px solid #2b3b57;color:#a9b6cc;border-radius:10px;padding:6px 10px;font-size:.78rem}
