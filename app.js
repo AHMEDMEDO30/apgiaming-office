@@ -69,7 +69,7 @@
     var leads = (D.tahtaLeads || []).length;
     if (!leads) { bn.hidden = true; return; }
     var fresh = (D.tahtaLeads || []).filter(function (x) { return /جديد/.test(x.status || ""); }).length;
-    bt.textContent = "ليدز جديدة جاهزة: " + toArabicDigits(fresh || leads) + " (جرجا وطهطا والمراغة) — بحث بس، من غير رسايل";
+    bt.textContent = "ليدز جديدة جاهزة: " + toArabicDigits(D.tahtaLeadsNew || fresh || leads) + " (جرجا وطهطا والمراغة) — بحث بس، من غير رسايل";
     bn.hidden = false;
     bb.addEventListener("click", function () {
       var tab = document.querySelector('.tab[data-view="channels"]');
