@@ -63,10 +63,11 @@
       side.appendChild(b);
     }
     var s = document.createElement("script");
-    s.src = "app.js"; s.async = false;
+    var _av = (document.querySelector('meta[name="apg-assets"]') || {}).content || "";
+    s.src = "app.js" + (_av ? "?v=" + _av : ""); s.async = false;
     s.onload = function () {
       var m = document.createElement("script");
-      m.type = "module"; m.src = "office3d.js";
+      m.type = "module"; m.src = "office3d.js" + (_av ? "?v=" + _av : "");
       document.body.appendChild(m);
     };
     document.body.appendChild(s);
