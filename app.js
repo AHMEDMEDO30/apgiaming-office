@@ -120,7 +120,7 @@
   }
 
   /* ---------------- tabs ---------------- */
-  var views = { office: $("view-office"), today: $("view-today"), reports: $("view-reports"), linkedin: $("view-linkedin"), jobs: $("view-jobs"), channels: $("view-channels"), sites: $("view-sites"), numbers: $("view-numbers") };
+  var views = { office: $("view-office"), today: $("view-today"), reports: $("view-reports"), linkedin: $("view-linkedin"), jobs: $("view-jobs"), channels: $("view-channels"), sites: $("view-sites"), numbers: $("view-numbers"), files: $("view-files") };
   function show(view) {
     Object.keys(views).forEach(function (k) { views[k].hidden = k !== view; });
     if (office) office.setVisible(view === "office");

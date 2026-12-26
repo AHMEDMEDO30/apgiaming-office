@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="styles.css?v=1798014340">
   <meta name="apg-build" content="٢٢ ديسمبر ٢٠٢٦ · ٨:٠٦ م">
-  <meta name="apg-assets" content="202612241009">
+  <meta name="apg-assets" content="202612260443">
 </head>
 <body>
 <div id="apgLock" class="apglock" role="dialog" aria-modal="true" aria-labelledby="apgLockTitle">
@@ -382,6 +382,34 @@
     <div class="cards" id="stList"></div>
   </section>
 
+
+  <section class="view" id="view-files" hidden>
+    <div class="sec-head">
+      <h2 class="sec-title">الملفات</h2>
+      <p class="sec-sub">كل ورقة أي فيديو وعد بيها. الكلمة اللي بتتبعت على واتساب بتفتح اللينك على طول.</p>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-top"><span class="card-tag">ورقة الجرد</span><span class="chip ok">«جرد»</span></div>
+        <div class="card-title">ورقة الجرد — صفحة واحدة</div>
+        <div class="card-body">الكمية الدفترية مقابل الكمية الفعلية، والفرق وسببه، وإجمالي فرق اليوم بالجنيه. تتطبع وتتملى باليد في المحل. مفيش أي بيانات عملاء فيها.</div>
+        <div class="file-actions">
+          <a class="btn" href="files/inventory-sheet.pdf" target="_blank" rel="noopener">افتح</a>
+          <button class="btn btn-ghost" type="button" data-copy="https://ahmedmedo30.github.io/apgiaming-office/files/inventory-sheet.pdf">انسخ اللينك</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-top"><span class="card-tag">ورقة الأرقام الخمسة</span><span class="chip ok">«أرقام»</span></div>
+        <div class="card-title">ورقة الأرقام الخمسة</div>
+        <div class="card-body">المبيعات، كاش الدرج، المصاريف، الآجل، والفرق — خمس دقايق قبل تقفيل الوردية، ومعاها مثال بالأرقام وخطوات أول يوم. مفيش أي بيانات عملاء فيها.</div>
+        <div class="file-actions">
+          <a class="btn" href="files/five-numbers-sheet.pdf" target="_blank" rel="noopener">افتح</a>
+          <button class="btn btn-ghost" type="button" data-copy="https://ahmedmedo30.github.io/apgiaming-office/files/five-numbers-sheet.pdf">انسخ اللينك</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="view" id="view-numbers" hidden>
     <div class="sec-head">
       <h2 class="sec-title">الأرقام اللي ماشي عليها</h2>
@@ -453,6 +481,9 @@
   <button class="tab" data-view="numbers">
     <span>الأرقام</span>
   </button>
+  <button class="tab" data-view="files">
+    <span>الملفات</span>
+  </button>
 </nav>
 
 
@@ -464,6 +495,20 @@
     "three/addons/": "./vendor/addons/"
   }
 }
+</script>
+<script>
+document.addEventListener("click", function (e) {
+  var b = e.target.closest("[data-copy]");
+  if (!b) return;
+  var url = b.getAttribute("data-copy"), label = b.textContent;
+  function done() { b.textContent = "اتنسخ ✓"; setTimeout(function () { b.textContent = label; }, 1500); }
+  function fallback() {
+    var t = document.createElement("textarea"); t.value = url; document.body.appendChild(t);
+    t.select(); try { document.execCommand("copy"); } catch (err) {} t.remove(); done();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fallback);
+  else fallback();
+});
 </script>
 <script src="unlock.js"></script>
 </body>

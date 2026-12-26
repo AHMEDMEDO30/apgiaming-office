@@ -431,7 +431,7 @@ ul,ol{list-style:none;padding:0}
 .tabbar{
   flex:0 0 auto;
   height:var(--tabbar-h);
-  display:grid;grid-template-columns:repeat(8,1fr);
+  display:grid;grid-template-columns:repeat(9,1fr);
   background:var(--bg);
   border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom);
@@ -661,3 +661,8 @@ html.apg-locked body > *:not(#apgLock) { visibility: hidden !important; }
 .apglock button:disabled{opacity:.65;cursor:default}
 .apglock-msg{min-height:1.4em;margin:14px 0 0;font-size:.9rem;color:#ffb4a8}
 .apg-lock-btn{cursor:pointer;background:transparent;border:1px solid #2b3b57;color:#a9b6cc;border-radius:10px;padding:6px 10px;font-size:.78rem}
+
+/* ---------------- files tab ---------------- */
+.file-actions{display:flex;gap:var(--s2);margin-top:var(--s3);flex-wrap:wrap}
+.btn-ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn-ghost:hover{background:var(--accent-soft)}
