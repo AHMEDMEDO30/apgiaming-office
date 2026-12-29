@@ -1278,6 +1278,36 @@
         if (phone) c.appendChild(act);
         if (o.at) c.appendChild(el("p", "fr-src", "ردّت " + o.at));
 
+        if (o.followup) {
+          c.appendChild(el("div", "wa-sub", "مسودة المتابعة — ٣ أيام من غير رد"));
+          var ta2 = el("textarea", "wa-edit");
+          ta2.value = o.followup;
+          ta2.setAttribute("rows", "4");
+          c.appendChild(ta2);
+          if (phone) {
+            var act2 = el("div", "wa-actions");
+            var b2 = el("a", "wa-btn", "متابعة · واتساب أعمال");
+            var n2 = el("a", "wa-alt", "متابعة · واتساب عادي");
+            [b2, n2].forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; });
+            act2.appendChild(b2);
+            act2.appendChild(n2);
+            c.appendChild(act2);
+            (function () {
+              function refresh2() {
+                var t2 = encodeURIComponent(ta2.value || "");
+                var w2 = "https://wa.me/" + phone + "?text=" + t2;
+                var i2 = "intent://send?phone=" + phone + "&text=" + t2 +
+                  "#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end";
+                n2.href = w2;
+                b2.href = isAndroid ? i2 : w2;
+              }
+              refresh2();
+              ta2.addEventListener("input", refresh2);
+              ta2.addEventListener("change", refresh2);
+            })();
+          }
+        }
+
         function refresh() {
           var text = ta ? encodeURIComponent(ta.value || "") : "";
           var waUrl = "https://wa.me/" + phone + (text ? "?text=" + text : "");

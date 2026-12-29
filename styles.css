@@ -666,3 +666,5 @@ html.apg-locked body > *:not(#apgLock) { visibility: hidden !important; }
 .file-actions{display:flex;gap:var(--s2);margin-top:var(--s3);flex-wrap:wrap}
 .btn-ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 .btn-ghost:hover{background:var(--accent-soft)}
+
+.wa-sub{margin-top:var(--s3);padding-top:var(--s2);border-top:1px dashed var(--line);font-size:13px;font-weight:700;color:var(--dim)}
